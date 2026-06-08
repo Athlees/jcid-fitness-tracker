@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2E2A5E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JCID Fitness">
+  <title>JCID Jaguars — Summer Fitness Tracker</title>
+  <!-- Barlow Condensed via fonts.loli.net — accessible in mainland China without VPN -->
+  <link href="https://fonts.loli.net/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f7; color: #1A1A1A; min-height: 100vh; }
+    h1, h2, .stat-value, .pb-value, .program-hero h2 { font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; }
+
+    /* ── HEADER ── */
+    header { background: linear-gradient(135deg, #2E2A5E 0%, #2E2A5E 100%); color: white; padding: 14px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(26,29,62,0.45); }
+    .header-inner { max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .header-title { display: flex; align-items: center; gap: 10px; }
+    .phe-badge { background: #E8731A; color: #2E2A5E; font-weight: 800; font-size: 0.68rem; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    header h1 { font-size: 1.05rem; font-weight: 800; }
+    header p { font-size: 0.7rem; opacity: 0.75; margin-top: 2px; }
+
+
+    /* ── NAV ── */
+    nav { background: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: 62px; z-index: 99; }
+    .nav-inner { max-width: 800px; margin: 0 auto; display: flex; }
+    nav button { flex: 1; padding: 11px 6px; border: none; background: none; cursor: pointer; font-size: 0.82rem; color: #64748b; border-bottom: 3px solid transparent; transition: all 0.2s; font-weight: 500; }
+    nav button.active { color: #2E2A5E; border-bottom-color: #E8731A; font-weight: 700; }
+    nav button:hover:not(.active) { color: #2E2A5E; background: #f8fafc; }
+
+    /* ── MAIN ── */
+    main { max-width: 800px; margin: 0 auto; padding: 18px; }
+
+    /* ── CARDS ── */
+    .card { background: white; border-radius: 12px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+    .card h2 { font-size: 0.95rem; font-weight: 700; color: #2E2A5E; margin-bottom: 12px; }
+
+    /* ── STATS ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: white; border-radius: 12px; padding: 14px 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+    .stat-value { font-size: 1.9rem; font-weight: 800; color: #E8731A; line-height: 1; }
+    .stat-label { font-size: 0.7rem; color: #64748b; margin-top: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+
+    /* ── PROGRAM HERO ── */
+    .program-hero { background: linear-gradient(135deg, #2E2A5E 0%, #2E2A5E 100%); color: white; border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+    .program-hero h2 { color: white; font-size: 1rem; }
+    .timing-badges { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .badge { background: rgba(249,115,22,0.22); border: 1px solid rgba(249,115,22,0.4); border-radius: 20px; padding: 5px 12px; font-size: 0.78rem; font-weight: 600; color: #fed7aa; }
+    .exercise-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .exercise-tag { background: rgba(255,255,255,0.1); border-radius: 6px; padding: 3px 10px; font-size: 0.74rem; }
+    .week-timeline { display: flex; gap: 4px; margin-top: 14px; }
+    .week-dot { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.15); }
+    .week-dot.done { background: #E8731A; }
+    .week-dot.current { background: white; }
+
+    /* ── PROGRESS ── */
+    .progress-bar { background: #e2e8f0; border-radius: 20px; height: 8px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #2E2A5E, #E8731A); border-radius: 20px; transition: width 0.5s; }
+
+    /* ── PERSONAL BESTS ── */
+    .pb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pb-item { background: #FFF8EE; border: 1px solid #F5A020; border-radius: 8px; padding: 10px 8px; text-align: center; }
+    .pb-value { font-size: 1.3rem; font-weight: 800; color: #E8731A; font-family: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif; }
+    .pb-label { font-size: 0.68rem; color: #7C3D12; margin-top: 3px; font-weight: 700; }
+    .pb-unit  { font-size: 0.62rem; color: #F5A020; font-weight: 600; }
+
+    /* ── FORMS ── */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 0.88rem; color: #1e293b; transition: border-color 0.2s; background: white; font-family: inherit; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #E8731A; box-shadow: 0 0 0 3px rgba(249,115,22,0.12); }
+    .form-group textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+    /* ── EXERCISE CHECKS ── */
+    .exercise-checks { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .exercise-check { display: flex; align-items: flex-start; justify-content: space-between; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px; transition: all 0.18s; gap: 6px; }
+    .exercise-check.checked { border-color: #E8731A; background: #fff7ed; }
+    .ex-left { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
+    .ex-left input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: #E8731A; flex-shrink: 0; }
+    .ex-name { font-size: 0.82rem; font-weight: 600; display: block; }
+    .ex-reps { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .reps-input { width: 46px; padding: 4px 6px; border: 1.5px solid #e2e8f0; border-radius: 6px; font-size: 0.8rem; font-weight: 700; text-align: center; color: #2E2A5E; background: white; font-family: inherit; }
+    .reps-input:focus { outline: none; border-color: #E8731A; }
+    .exercise-check.checked .reps-input { border-color: #F5A020; }
+    .reps-unit { font-size: 0.65rem; color: #94a3b8; font-weight: 500; }
+
+    /* ── ROUNDS ── */
+    .rounds-selector { display: flex; gap: 8px; }
+    .round-btn { width: 46px; height: 46px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer; font-weight: 700; font-size: 1rem; transition: all 0.18s; color: #64748b; }
+    .round-btn.selected { border-color: #E8731A; background: #E8731A; color: white; }
+
+    /* ── PRESCRIPTION BOX ── */
+    .prescription-box { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1px solid #F5A020; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    .prescription-box .label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #9a3412; }
+    .prescription-box .values { display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap; }
+    .prescription-box .values span { font-size: 0.85rem; font-weight: 700; color: #2E2A5E; }
+
+    /* ── PHOTOS ── */
+    .photo-upload-area { border: 2px dashed #d1d5db; border-radius: 10px; padding: 22px; text-align: center; cursor: pointer; transition: border-color 0.2s; }
+    .photo-upload-area:hover { border-color: #E8731A; background: #fff7ed; }
+    .photo-upload-area.photo-full { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .photo-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .photo-thumb { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+    .photo-thumb img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .photo-thumb button { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; background: #ef4444; color: white; border: 2px solid white; border-radius: 50%; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+    /* ── BUTTONS ── */
+    .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.18s; font-family: inherit; }
+    .btn-primary { background: #2E2A5E; color: white; width: 100%; padding: 14px; font-size: 1rem; border-radius: 10px; }
+    .btn-primary:hover { background: #2E2A5E; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-orange { background: #E8731A; color: white; }
+    .btn-orange:hover { background: #E8731A; }
+    .btn-secondary { background: #f1f5f9; color: #374151; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn-danger:hover { background: #fecaca; }
+
+    /* ── HISTORY ── */
+    .workout-entry { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 13px 15px; margin-bottom: 9px; cursor: pointer; transition: box-shadow 0.18s, border-color 0.18s; background: white; }
+    .workout-entry:hover { box-shadow: 0 2px 10px rgba(249,115,22,0.12); border-color: #F5A020; }
+    .workout-entry-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .workout-date { font-weight: 700; font-size: 0.88rem; color: #2E2A5E; }
+    .workout-meta { font-size: 0.74rem; color: #64748b; margin-top: 3px; }
+    .week-badge { background: #2E2A5E; color: white; border-radius: 20px; padding: 3px 10px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    .workout-details { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9; font-size: 0.82rem; color: #374151; line-height: 1.7; }
+    .workout-details.open { display: block; }
+    .reps-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .reps-pill { background: #fff7ed; border: 1px solid #F5A020; border-radius: 20px; padding: 2px 9px; font-size: 0.74rem; font-weight: 600; color: #9a3412; }
+    .reps-pill.skipped { background: #f8fafc; border-color: #e2e8f0; color: #94a3b8; text-decoration: line-through; }
+    .detail-photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .detail-photos img { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid #e2e8f0; cursor: pointer; }
+    .reflection-block { margin-top: 8px; padding: 10px 12px; background: #f8fafc; border-left: 3px solid #E8731A; border-radius: 4px; font-style: italic; color: #374151; line-height: 1.6; }
+
+
+    /* ── EXPORT ── */
+    .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .export-btn { padding: 18px 14px; border: none; border-radius: 10px; cursor: pointer; font-size: 0.88rem; font-weight: 700; transition: all 0.18s; text-align: center; font-family: inherit; }
+    .export-btn-pdf { background: #fee2e2; color: #991b1b; }
+    .export-btn-pdf:hover { background: #fecaca; }
+    .export-btn-csv { background: #d1fae5; color: #065f46; }
+    .export-btn-csv:hover { background: #a7f3d0; }
+    .export-btn-backup { background: #ede9fe; color: #5b21b6; }
+    .export-btn-backup:hover { background: #ddd6fe; }
+    .export-btn-restore { background: #fef3c7; color: #92400e; }
+    .export-btn-restore:hover { background: #fde68a; }
+    .export-btn-sub { font-size: 0.72rem; font-weight: 400; margin-top: 4px; opacity: 0.85; }
+
+    /* ── SETUP ── */
+    .setup-screen { max-width: 460px; margin: 32px auto; padding: 20px; }
+    .setup-logo { text-align: center; margin-bottom: 28px; }
+    .setup-logo .icon { font-size: 3.5rem; }
+    .setup-logo h1 { font-size: 1.5rem; margin-top: 10px; color: #2E2A5E; font-weight: 800; }
+    .setup-logo .school { font-size: 0.82rem; color: #64748b; margin-top: 4px; }
+    .setup-logo .tagline { display: inline-block; margin-top: 8px; background: #E8731A; color: white; font-weight: 700; font-size: 0.72rem; padding: 3px 10px; border-radius: 4px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+
+    /* ── EXERCISE DESC + INFO BUTTON ── */
+    .ex-desc { display: block; font-size: 0.7rem; color: #64748b; margin-top: 2px; line-height: 1.35; }
+    .ex-info-btn { background: none; border: none; cursor: pointer; font-size: 0.78rem; color: #94a3b8; padding: 0 0 0 5px; line-height: 1; vertical-align: middle; transition: color 0.15s; }
+    .ex-info-btn:hover { color: #E8731A; }
+    .ex-tag-btn { background: rgba(255,255,255,0.1); border: none; border-radius: 6px; padding: 3px 10px; font-size: 0.74rem; color: white; cursor: pointer; transition: background 0.15s; font-family: inherit; }
+    .ex-tag-btn:hover { background: rgba(255,255,255,0.22); }
+
+    /* ── MODALS ── */
+    .modal-overlay { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,0.6); z-index: 9990; align-items: center; justify-content: center; padding: 20px; }
+    .modal-box { background: white; border-radius: 16px; padding: 24px; max-width: 340px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+    .modal-box h3 { font-size: 1.15rem; color: #2E2A5E; margin-bottom: 10px; font-family: 'Barlow Condensed','Arial Narrow',Impact,sans-serif; font-weight: 800; }
+    .modal-box p { font-size: 0.88rem; color: #374151; line-height: 1.6; }
+    .modal-btn { margin-top: 18px; width: 100%; padding: 12px; background: #E8731A; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 700; font-family: inherit; transition: background 0.18s; }
+    .modal-btn:hover { background: #d16818; }
+    .wc-quote { margin: 12px 0 4px; padding: 12px 14px; background: #fff7ed; border-left: 3px solid #E8731A; border-radius: 6px; font-style: italic; font-size: 0.85rem; color: #374151; line-height: 1.6; }
+    .wc-meta { font-size: 0.78rem; color: #64748b; margin-top: 6px; }
+
+    /* ── STREAK ── */
+    .streak-banner { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #E8731A, #f59e0b); color: white; border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; }
+    .streak-flame { font-size: 2.2rem; line-height: 1; }
+    .streak-text { flex: 1; }
+    .streak-count { font-family: 'Barlow Condensed','Arial Narrow',Impact,sans-serif; font-size: 1.6rem; font-weight: 800; line-height: 1; }
+    .streak-label { font-size: 0.76rem; font-weight: 600; opacity: 0.88; margin-top: 2px; }
+
+    /* ── WEEK COMPLETE BADGE ── */
+    .week-complete-badge { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #2E2A5E, #4338ca); color: white; border-radius: 10px; padding: 12px 16px; margin-top: 10px; }
+    .wcb-icon { font-size: 1.6rem; }
+    .wcb-text { font-size: 0.82rem; font-weight: 700; }
+    .wcb-sub { font-size: 0.72rem; opacity: 0.78; margin-top: 2px; }
+
+    /* ── SESSION DOTS ── */
+    .session-dots { display: flex; gap: 10px; align-items: center; }
+    .session-dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; }
+    .session-dot.done { background: #E8731A; color: white; }
+    .session-dot.pending { background: #e2e8f0; color: #94a3b8; }
+    .session-dot.bonus { background: linear-gradient(135deg,#F5A020,#f59e0b); color: white; font-size: 1rem; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 40px 20px; }
+    .empty-state .icon { font-size: 3rem; }
+    .empty-state h3 { font-size: 1rem; font-weight: 600; margin-top: 12px; }
+    .empty-state p { font-size: 0.84rem; color: #64748b; margin-top: 6px; }
+
+    /* ── LIGHTBOX ── */
+    .lightbox { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,0.88); z-index: 9998; align-items: center; justify-content: center; }
+    .lightbox img { max-width: 90vw; max-height: 88vh; border-radius: 8px; }
+    .lightbox-close { position: absolute; top: 16px; right: 20px; font-size: 2rem; color: white; cursor: pointer; }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px); background: #2E2A5E; color: white; padding: 11px 22px; border-radius: 8px; font-size: 0.84rem; font-weight: 500; opacity: 0; transition: opacity 0.25s, transform 0.25s; z-index: 9999; pointer-events: none; white-space: nowrap; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 500px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .export-grid { grid-template-columns: 1fr; }
+      .pb-grid { grid-template-columns: repeat(2, 1fr); }
+      nav button { font-size: 0.74rem; padding: 10px 3px; }
+      main { padding: 14px 12px; }
+    }
+
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: white; }
+      main { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #e2e8f0; page-break-inside: avoid; margin-bottom: 10px; }
+    }
+  /* ── TIMER ── */
+  .timer-wrap { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .timer-disp { font-family:'Barlow Condensed','Arial Narrow',sans-serif; font-size:2.8rem; font-weight:800; color:#2E2A5E; letter-spacing:2px; min-width:90px; line-height:1; }
+  .timer-btn { padding:8px 18px; font-size:0.88rem; font-weight:700; border-radius:8px; border:none; cursor:pointer; font-family:inherit; }
+  .timer-btn-start { background:#2E2A5E; color:white; }
+  .timer-btn-pause { background:#E8731A; color:white; }
+  .timer-btn-reset { background:#f1f5f9; color:#374151; }
+  /* ── NUDGE ── */
+  .nudge-card { background:#fff7ed; border:1px solid #F5A020; border-radius:12px; padding:12px 16px; margin-bottom:14px; display:flex; align-items:center; gap:12px; }
+  .nudge-card .nudge-icon { font-size:1.8rem; flex-shrink:0; }
+  .nudge-card .nudge-title { font-weight:700; font-size:0.88rem; color:#9a3412; }
+  .nudge-card .nudge-sub { font-size:0.78rem; color:#b45309; margin-top:2px; }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">×</span>
+  <img id="lightbox-img" src="" alt="">
+</div>
+<div class="toast" id="toast"></div>
+<!-- Exercise info modal -->
+<div class="modal-overlay" id="ex-modal" onclick="if(event.target===this)closeExModal()">
+  <div class="modal-box">
+    <h3 id="ex-modal-name"></h3>
+    <p id="ex-modal-desc"></p>
+    <button class="modal-btn" onclick="closeExModal()">Got it! 💪</button>
+  </div>
+</div>
+
+<!-- Workout complete modal -->
+<div class="modal-overlay" id="wc-modal" onclick="if(event.target===this)closeWCModal()">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:2.8rem;margin-bottom:4px">🎉</div>
+    <h3 style="text-align:center">Workout Saved!</h3>
+    <p id="wc-meta" class="wc-meta"></p>
+    <div id="wc-week-badge"></div>
+    <div id="wc-quote" class="wc-quote"></div>
+    <button class="modal-btn" onclick="closeWCModal()">Keep Going! 💪</button>
+  </div>
+</div>
+
+<!-- Generic confirm modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:2.2rem;margin-bottom:6px" id="confirm-icon">⚠️</div>
+    <h3 style="text-align:center" id="confirm-title"></h3>
+    <p style="margin-top:8px;font-size:0.84rem;color:#64748b" id="confirm-msg"></p>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="modal-btn" style="background:#f1f5f9;color:#374151;flex:1" onclick="closeConfirmModal()">Cancel</button>
+      <button class="modal-btn" style="background:#ef4444;flex:1" id="confirm-ok-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- PB Celebration modal -->
+<div class="modal-overlay" id="pb-modal">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:2.6rem;margin-bottom:4px">🎯</div>
+    <h3 style="text-align:center">New Personal Best!</h3>
+    <p style="font-size:0.82rem;color:#64748b;margin:6px 0 14px">You just broke your own record — keep pushing!</p>
+    <div id="pb-list"></div>
+    <button class="modal-btn" style="margin-top:12px" onclick="closePBModal()">Let&apos;s Go! 🚀</button>
+  </div>
+</div>
+
+<!-- Badge/Milestone modal -->
+<div class="modal-overlay" id="badge-modal">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:3rem;margin-bottom:6px" id="badge-icon">🌟</div>
+    <h3 style="text-align:center" id="badge-title"></h3>
+    <p style="font-size:0.84rem;color:#64748b;margin-top:8px" id="badge-desc"></p>
+    <button class="modal-btn" style="margin-top:16px" onclick="closeBadgeModal()">Awesome! 💪</button>
+  </div>
+</div>
+
+<!-- Week Summary modal -->
+<div class="modal-overlay" id="week-summary-modal">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:2.4rem;margin-bottom:6px">📅</div>
+    <h3 style="text-align:center"><span id="ws-current-week"></span> Starts Today!</h3>
+    <p style="font-size:0.82rem;color:#64748b;margin:8px 0 14px">Here&apos;s how <span id="ws-prev-week"></span> went:</p>
+    <div style="background:#f8fafc;border-radius:10px;padding:12px 16px;text-align:left;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:0.84rem;color:#64748b">Sessions logged:</span>
+        <span id="ws-sessions" style="font-weight:700;font-size:0.88rem"></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:0.84rem;color:#64748b">Current streak:</span>
+        <span id="ws-streak" style="font-weight:700;font-size:0.88rem"></span>
+      </div>
+    </div>
+    <button class="modal-btn" onclick="closeWeekSummaryModal()">Let&apos;s Crush It! 💪</button>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="del-modal">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:2.4rem;margin-bottom:6px">🗑️</div>
+    <h3 style="text-align:center">Delete Entry?</h3>
+    <p style="margin-top:8px;font-size:0.84rem;color:#64748b">This workout will be removed from your history and cannot be undone.</p>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="modal-btn" style="background:#f1f5f9;color:#374151;flex:1" onclick="closeDelModal()">Cancel</button>
+      <button class="modal-btn" style="background:#ef4444;flex:1" id="del-confirm-btn" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ══════════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════════
+
+const EXERCISE_DESC = {
+  'Push-ups':         'Hands shoulder-width apart, body straight. Lower your chest to the ground, then push back up.',
+  'Burpees':          'Stand. Drop hands to floor, jump feet back to plank, do one push-up, jump feet forward, then jump up. Repeat.',
+  'Squats':           'Feet shoulder-width apart, toes slightly out. Lower your hips until thighs are parallel to the floor. Keep back straight. Drive back up.',
+  'Jumping Jacks':    'Start with feet together, arms at sides. Jump feet apart and raise both arms overhead. Jump back to start. Repeat.',
+  'Mountain Climbers':'Start in a high plank. Drive one knee toward your chest, then quickly switch legs. Keep hips level and core tight.',
+  'Planks':           'Place forearms on the ground, elbows under shoulders. Hold your body in a straight line from head to heels. Do not let your hips sag. Count the seconds.',
+};
+
+const EXERCISES = ['Push-ups','Burpees','Squats','Jumping Jacks','Mountain Climbers','Planks'];
+const PROGRAM = {
+  1:{work:30,rest:30,rounds:3,block:1}, 2:{work:30,rest:20,rounds:3,block:1},
+  3:{work:40,rest:30,rounds:3,block:2}, 4:{work:40,rest:20,rounds:3,block:2},
+  5:{work:60,rest:30,rounds:3,block:3}, 6:{work:60,rest:20,rounds:3,block:3},
+  7:{work:60,rest:20,rounds:3,block:4}, 8:{work:60,rest:20,rounds:3,block:4},
+};
+const TARGET_SESSIONS = 24;
+function repUnit(n) { return n === 'Planks' ? 'sec' : 'reps'; }
+
+// ══════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════
+const Store = {
+  getStudent:   ()  => JSON.parse(localStorage.getItem('fit_student')  || 'null'),
+  saveStudent:  (s) => localStorage.setItem('fit_student',  JSON.stringify(s)),
+  getWorkouts:  ()  => JSON.parse(localStorage.getItem('fit_workouts') || '[]'),
+  saveWorkouts: (w) => localStorage.setItem('fit_workouts', JSON.stringify(w)),
+};
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function dateToMs(s) { const [y,m,d]=s.split('-').map(Number); return Date.UTC(y,m-1,d); }
+function getWeek(dateStr, startDate) {
+  return Math.min(Math.max(Math.floor((dateToMs(dateStr)-dateToMs(startDate))/(7*24*60*60*1000))+1,1),8);
+}
+function currentWeek() { return getWeek(today(), state.student.startDate); }
+function formatDate(s) {
+  const [y,m,d]=s.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+function estimatedMinutes(w) {
+  const p=w.prog||PROGRAM[w.week]||PROGRAM[8];
+  return Math.round((EXERCISES.length*(p.work+p.rest)*w.rounds)/60);
+}
+function showToast(msg,ms=2200) {
+  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),ms);
+}
+function openLightbox(src) { document.getElementById('lightbox-img').src=src; document.getElementById('lightbox').style.display='flex'; }
+function closeLightbox() { document.getElementById('lightbox').style.display='none'; }
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function getPersonalBests() {
+  const bests={};
+  EXERCISES.forEach(e=>{bests[e]=null;});
+  state.workouts.forEach(w=>(w.exercises||[]).forEach(ex=>{
+    if(ex.completed&&ex.reps){const n=parseInt(ex.reps);if(!isNaN(n)&&n>0&&(bests[ex.name]===null||n>bests[ex.name]))bests[ex.name]=n;}
+  }));
+  return bests;
+}
+
+// ══════════════════════════════════════════════
+// MOTIVATIONAL QUOTES
+// ══════════════════════════════════════════════
+const QUOTES = [
+  "Your body can stand almost anything. It's your mind you have to convince.",
+  "The only bad workout is the one that didn't happen.",
+  "Push yourself — nobody else is going to do it for you.",
+  "You don't have to be great to start, but you have to start to be great.",
+  "Hard work beats talent when talent doesn't work hard.",
+  "Small steps every day lead to big results.",
+  "Champions are made in the moments when they want to quit.",
+  "It never gets easier. You just get stronger.",
+  "Progress, not perfection.",
+  "Every rep counts. Every session matters.",
+  "Today's effort is tomorrow's strength.",
+  "The pain you feel today will be the strength you feel tomorrow.",
+  "Show up. Put in the work. Results follow.",
+  "Discipline is choosing what you want most over what you want now.",
+  "You are stronger than you think.",
+  "Sweat now. Shine later.",
+  "One session at a time. One rep at a time.",
+  "Don't stop when you're tired. Stop when you're done.",
+];
+
+function randomQuote() { return QUOTES[Math.floor(Math.random()*QUOTES.length)]; }
+
+function openExInfo(name) {
+  document.getElementById('ex-modal-name').textContent = name;
+  document.getElementById('ex-modal-desc').textContent = EXERCISE_DESC[name] || '';
+  document.getElementById('ex-modal').style.display = 'flex';
+}
+function closeExModal() { document.getElementById('ex-modal').style.display = 'none'; }
+
+// ── STREAK ──────────────────────────────────────
+function calcStreak(workouts) {
+  if (!workouts.length) return 0;
+  // get unique session dates sorted descending
+  const dates = [...new Set(workouts.map(w => w.date))].sort().reverse();
+  const today = new Date(); today.setHours(0,0,0,0);
+  let streak = 0, cursor = new Date(today);
+  for (const d of dates) {
+    const dt = new Date(d); dt.setHours(0,0,0,0);
+    const diff = Math.round((cursor - dt) / 86400000);
+    if (diff === 0 || diff === 1) { streak++; cursor = dt; }
+    else break;
+  }
+  return streak;
+}
+
+function weekSessions(workouts, week) {
+  return workouts.filter(w => w.week === week).length;
+}
+
+function showWorkoutComplete(week) {
+  const sessionsThisWeek = weekSessions(state.workouts, week);
+  const streak = calcStreak(state.workouts);
+  const weekDone = sessionsThisWeek >= 3;
+
+  const bonusSessions = Math.max(0, sessionsThisWeek - 3);
+  let metaLine = `Week ${week} · Session ${sessionsThisWeek} saved ✓`;
+  if (bonusSessions > 0) metaLine += ' · ⭐ Bonus session!';
+  if (streak >= 2) metaLine += ` · 🔥 ${streak}-day streak!`;
+
+  document.getElementById('wc-meta').textContent = metaLine;
+  document.getElementById('wc-quote').textContent = randomQuote();
+
+  // week complete badge
+  const wcbEl = document.getElementById('wc-week-badge');
+  if (weekDone) {
+    wcbEl.innerHTML = `
+      <div class="week-complete-badge">
+        <div class="wcb-icon">🏆</div>
+        <div><div class="wcb-text">Week ${week} Complete!${bonusSessions>0?' +'+bonusSessions+' bonus ⭐':''}</div>
+        <div class="wcb-sub">All 3 sessions done — you're a Jaguar! <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABQCAYAAAC6aDOxAAAV/ElEQVR4nO2ce7iVVZ3HP2efAyggIiihgCgqoiFe0NQcLC0vjZalpmbWZGZlWtlNq3FizLKr1pQ2pHkpK8nM1ASzMrUazXtpeUnU0kCU8I7AgXO+88f39/Nd5z17H84hvMzzzHqe99nvftd61+W7fvff2rtNEv9fWpfGSz2Bl3vpeInHb4uL4jOLis+XjMxfbIAacQnoYmCLb8cgdsf1opS2F0EGNfDCuupjA2OADYDRwHBgcNR1As8CjwOPAYvoDUo7BvcFBeuFpKB2eu72YGA7YDowCVgHg7YEg/EcsLxoOxSDNjz6ehZ4ALgV+EPRtg1vQn0D1kh5ISionZ6T3QXYG5gAPIEXdyfwEPBUP/scCWwMbAtsDawPzAd+CfxPH2P/02VNApQasRtP9BBgL+BJvJDfAc+0ePc44H7gWmApppoltJZPw4HdgdcB6wG/BmYDK6kE/5phPUlr4mov7g+VNFvSZyRNqrV7Q9TtJWmkpG9L2k/SyZJuk/QVSTtKukTSlyUNl/QRSUfE+zMlTaj1OUnSSZJ+JOnwFnNa7eufpaByt6YBJwCPAGcAf2vS9tPAvsD3gXWBnYCPxrUUGIuprA3YCLgHs9ZQTCHvBd6Cqeto4BpgXvS/EfBhzMpfAW6n0pirvch/BqAGFRl/BJP8V4Dr49lk4PNYzvwMuAwYBhwPvB+z1cHAn4B7sdAdgoXwJ4AbgbuBk4DFGPCNMUhjMNseiMFaWMxrJ7xRN8V86nMdUFldgFIYrgv8F7AAU0eW12CB/EW8w9sAb4y69wD3AXPonwbaGIM8Lca9FgPfDTwN7IMp8vyYTwr+mcDmmKoeZzUF+OoAlANtjsE5F/gJsBvWUG/CO7scmAvsANyAKeuRgQ7WpDQwm60ADsPCfRjekJ2B/THwwpvyfuBjmF0HDNJAAcoBtsPUcQJwB/AqrFneBNyF2W0j4GrgAqzS62UkBnlT4BXACHoaik8Dj2LWmoepoCzDsC11InAx8DXgG1jtLwKWYa02Ffgq8B/AzQwQpIEAlB1Pw7x9DGatwTHBc4EdscH3BPD2mNjsoo+JWDVPA9bGi56PKeuJWBTAWlh9jwXGYUt7GbafrgYerM1t9xjve5jVrsWUk0BMAM7CIN3CAEDqL0Ap5DYBZmEBOw/4F+B0vGsHAJ+K9nOBKXjHiHYHY210M7aJ7mFg2mVLYAYWwsuBSzAQYI9gMJaDu0TfszAQd8bcJwBnAx/EMrB/grsftkCbpEbYJD+TND2eD47PkyXdJGnbsG/Kd7eTdLakMyXt1sJ+6ohrUIvxG01sml0lfVPSOZJ2KJ6vK+k4Sa8Ku+qXksYU9a+UNCfaNWJtfa6/PwB1xOfZkg6sTbwR9ydK2qgG6mdko3BG7Xl7bWLl4teLxR0g6aDYjMHFePV3Xy3pQtmALPt5t6TD4v7TkrYs6vaXdF5tbasNUA56tKRT4/5gSa8oFtxW3CNbuhdJ+nitn0Yf/W8o6QxJC9W7/EXSBwqQmlHV8ZIulrRprf9TJV0qW+YTVFHpTEnHNtmgAQGUJLiZpJ9G522Spkm6RtIbi3ZD4n4nSXMl7V7UNQOmnNjrJM0vALlG0lmSHqwBdWKTBZX97xpjvzq+ryVT/Edk0bB+8X5D0k8kTVElQgYMUE7knBg8efwomUznSppYdD5D5u+J6k2+dX7PvveV1BkAdEo6pmgzXtLvJa2QtFLSI5LWVk9qrYuBcZKukLRnUfcJSYfIVPYumWXbZNn13Sag9wugcgGnF88/JOkWSb+TKSsntn0ANqbJgHVgsm6KpGckdcV1TxNg9w7wVkp6tui/mXDNfkcFSDsXdXMk3Sjp+to7X5LlXUuQ+mKvhqQfqPKeh8ia6gdxjYjnYyVdqYpymg00vniemuumWPzSAOiBYuF7xO4+EnWSdJ9MQaXcq1NnjrFRzGlCPNtRZrMdZO335qLdhTGfpmzWF/XsL+lzcT9cpqSRMrlmGKNN0g9Vaar2Jv3MChDukPRv8ezoWPQK9SwXy9qyLMtlob91AUizeddB2jneS6odK+nHkv4sa8ek1Jmyxmy6ua2oB0nfkbRF8f1yOUYzs2j7YUknqDdrlP2cXlvwpZLmSeoOgA6T40Bl6Yo2X5SVQjN2zWsbeePK+pzLh1UJ9+myVttCZq2jo/2mqtR+L/BbgTNNVrv5fA85aHWSpA2i3WaxI40m4NSp6FWSnpSpoSwXR/1l8f05ScsCvLlFP0PUnDq/FO/dHwstNVLOabZsICJpH0lXS3qvepoKX1dlAPcAqZ44zO/7A7+K71thH2ZfHKvJDMPxwDfjXrU+OugZxujGHnY6o8vine/jGPObos3aOCbUBbwBuyXbhWvRFa5Dpn/A7gw4CTA1+sy6dCO+jt0LYv5fAF6NA24Z8Lsq1lxi0PtLTKID2Az4TQyyIfaKb8cBrDYcPB8SbUrHL/2blfE5EfgsDnWMAL4LfAg7o204DPJaKoDnYAe2A3v0O0abLwLjY5yu6B+qGHd3k7VkbPz3cb8L8A/gcBwhOBhHIAT8NuY6mJoTW6Z9cnFb41DD49hDHoU98g2w5y3gCOAH9MyGZuj1lTgetGtcI2PQjwOnRdupOIXzKPbsM37zTuy9Z2SAAPNE4H3YQZ0TC1pEBWwjwMh5ZEmKugB4W4D1DezpnxPrHIRTSv+IudxC6cgW/JY8+x7ZoGqTnc0PSrpADq6nWj9PzdXr8eqtma6T1Wu7pKk1GdUmaxqF3PlC0d8xqqzpTvUs86LducWzg2vrqMvVc1T5i++SdL5sRGa7w1W5NM/30aihDY4l34KDUZ/HMuBqHKIA2BOzW5JwWcZiqnwGs987cfj1NhyauA3LtAxPCIdUwWzzyaCyBvDfmJWT5ZZhSj4Xh1jynSzDol19TrnGW3B+LjO9D2LZNzTq78CipcSiqRabJRuBbUEt+0m6VzbjU21PUxOJH9dWkiYX3ydJuqHY6V8V1DNGtqbr5ebY5bdLeiqefb/JWN8u3jm5SX2p+reSjURk/29W9J/thkZ/PSiw3skGcuymbnMcJTura8uGXF+xm1I1f0jSolhA+lRSxa77xPduWVWf1wIwyZZ3Q2bX6yT9UdLT8a4kLZDVfvZdX0N7zH0teeNnyq7M5kWbb6piw7YSoFzYNrJxlnxY93SnykZdKXfq105yLOhPTRa5IhZ0YbSdWdRdFc+2lpOAZft0N26XXZJVlUsCiJSTpd00RdLGku5UFUpJID+vKgDXUBM7aH0s2aGyb7qxpAfbG/Pjvq7B2nFM+CbgZKzNwAH7Q7Fq7Yg+1426XQpZsgdwJA76H4ptrzwAkfPcDgf5u3HsuyzlSY+34CxLvptzfQhr6Yew7XMh8MNC5jwZGDy/vkb5BdsqaVsMw3bC0KLdhlSpm1LFCsd830HPOO91+DTHlQHKymj/kxhzh2L8QVgAn4kNwEupjMPFcT0JnBKLnIAFK1SGaDcO/l+Bgc5nOdcFONsCVu2jgG9hIxgMem4e0Pv4y1o4BQw26KZgbXMuRnwUzkOVAGXpLBZ0D6ai2ZjqLsP2EFi7nY9tjjHRTzvwMDYGPwAchcFMCnp91A+Nzw4cxM/FtwE/B95aLL4sOdfHMbjgzG0DE8R98ey5wOD5UgeoZLnTMAtMo6KaIfQm7aSYBdgqXobTyVvhzMLhVGeBbsKqtQubC7m4u6lcjm9jc2FIsbAtcFJyMc7SzsEURNHHtjircj7OuDQ74bEk+gVTdb101TDoBVBX8Ww0zpwOikXfQbWj9ZKW8K3YSj0L2L6oTxY4IiZwJZYRebBgFD4qczm2sU4DDqICaDbw7zjHfyO9wQGz/6dx7n4TvJFt9KR0FQCcjHNvD2B2/mux1udLXUiXJNYNfAf7Qsl2K6gcznoZhGXO6VTgLADejSmwERM/APP8cCoBOgb4BXYgH6YyFlP4NzCFnIRZ7zWYiuonN7owC3fSGxxi7ktjrv+Kwd4PUzNY7i4tX0hqyY6eiomDzwbOwSSZx92WYHaBnqdTU46kAFyI/Z+vB0hHYx9rLxwBeIbKUcx+hClvd5wcTKq7CJ/k2DXeuwX7TXdgMIcHKB+MPu6sza8s6+BNXoFPlEyLcW6N+uFUhx/UDKBFVFK8C3viT2G12BETG1MbNBe5DJvyU2Iim2Ctk+cLwYcLPoXT1t+L957CqvaYaHNEfK6MMS+L+u8UY7ZjKlgei3qGSqOV88qSYI3BDvJonC6fHPP5Y9SvExg8X+ostpCKQqZjTTEKC9CV2H8ZVxs0J9OGVeslGNj/xJTQhXcMLCc6cCQg1fATWHO9FVMtVHKuG6eLv4bBT/bvwhuSlL0WVRyqGeXkswlY5gzFCmE8TmfnmkdQM2MaxZc2vOPCKnkxNtZ+FHUfDYCSgurCOs9A74Ud0JXFgjqLCQyncj6Fz+808I7uCJwXzzPoNhQH567CMm589LWiACjDE/XgXZac61jMDUOw6XInVgxLYm4NzCXPy6+SgtILXoSt4L9i9XtsLPhjmJKew7GhlBFZUq1uXiwwJ5YALcWbsJKKqq6hstYfxkJ9J2wilCfHwMdsJsX9SiqNU/fg66U7ABiGLfrPUgn5B6N+C0zNKU+Bnmo+kb8HC68bMG8/FpP/KhZs28QCrqT56bAxVMAlMAnGSHz8ZRMcNOvGIZEzqai4gVX9MVht74YFdAOHXX4T7UqAmrFVljRNdsKbvh7mhj9geyk9gW1jfT1KCVDu9o2Y7Lux5XkKNhjH4B29Ftsoc1tMaO347MJsWlLSejjWXZYhxb2ojLWUT1fE1awsbfG8LMkur8MacTLwObzOJVSUPxXLu5w70JPF0oi6PyY9lkrLvAMvfBpWiWOx8K6zWdlXe7RbScUWOd4ibN6fhS3n+k8VuuN72kEd9AyG5ZgJUKtzRtnvuniD/45ZaSYW1ltGff4U4l5q9lMzV6MbC6/X46xDJ6aEqVj+3ISD8IdgOdFBz8jeY1S7Mgur6Z1j0MexTPs5/TtlnxTVbOFQuT2tAEoRcChmzzHAqVi4H4RNgzZsKN4dc+6xnmZZDbBJPyPuF2OD7zwsnPfFanoPrGFKTxqsFdJr3wzze6ZX5mKtuAIrgrdi4VkueiAlAVrZol5Yk+6OlcF0HNadhTco5c8esWaobUgdoGSNv2HynR5trgfejG2HT8TErsSCNGPTGXuZR+WNQwXcSpx7+jNmr9uwTHh31K9KE5UlwVxS9F0vKfveh3+qsBC7KHtjt+Zvsd5tot08ql8QPV/qAFE0mE0V32nHQfvZmEL2wF7zdKzWk2ISpO/h5Nwl2IpOObIeNhU2ovLp7q6NO5CSFFTXZslam2DT4HLMAffiINkbscrPVNNFrQZo9nOoMuF2JBbMd+JFj8UO40SsJk/HGuEwKnLN92/GfD4OA/lKbMmOpMpFzcYGYF1I97c8E+/VtVkDb9pXsY92EAZzTywTr4p2U/Cm/YYWB9pb/V4sd3NWDJBp2g2x5L8N+zAnYOv2VGyzZJa1jKvMj+vyFmM187pXVbJ9Hul9tOgrwTkFgzE56odhDTwfU28nNmfOpo/SjMWgooLbsen9lpjU37Gg7sLmwBk4fzUIA1kCk6Z/Zj1LVd1e3K8Oa+VOX4rFwOm1+mMxIDdgaj8eZ1JPwuzYiXP/S7A91CrO1ecRvMxojJSPrIySNFo+C9Qhn/H7kapjc2eoOk26yuO1L+C1jnwKBfm06y/kkyIHxnoGyXm/n8rnFvs8DryqwTJdsrecU8rFnykfZ3u/fOK1o9b+xbwyPdUqR3eApCPjPo8Uf0s+ILbKOffnpH0aTv+BBd1pWA69DWcEHmMN/C5rDZeUhdUhhErufAArm8/Q28jtVfr7U4Ts6DxsUF1S9sHLB5hmJeNEnTi8ehiWW/36vUYrIV0vuRv5I7it8Y709avpVn239VGX9eVn/b7Vs74s8ZXYmz8KU1CzjEfzyfSTgnICogKmnv5Zk2V1qTJdmu7aM+GM7NPYdWrQT4D6S0HEIBtSZQw2pvqJdvaV1yCcNS1DGRnCGIdzZiUltWG1TPQnrJ4zhDoKh0VHYM98LWx0dsRYQ6jyaOkblpS4GQ6MLY5n/QIH+v/HAmkn7Ildix/i4PoKbFH/gio4lhP4JPazMqCfk5qBc+yfpAqxdOM0TBcG5q84SHZCvHMKtn7/Hu03xHbXO3GYdjscxpgV470Wuw8L4/lx2GjcBHvy2+PfvN3PKqi1vwClMLsQ8/JOeDdXYF9nHnYdtsD8Phr/inC/WMCJAcgNmPKG4RDIcdia7cJU0lUs6tfx3pfxBi3EVDMcs/fjmCKGxHgXxYKXY806mgroX2KP/h4c034QW9SrZLX+AJSkOhT7NEuAv8RA7TGJTmxxL8X+0Y+xKp2DXQxhtjoHAzsI+2rr4hj1cdHvnbHABg61Xh1jd0W/u+O41Ll4Q/LUyRK8WZNijvdhefMA9tp3xOCNx77XNZiqVxlB6A9AGQLpjPupWFDnn5FMxKT/QAz6LqqkXpl5GIRDC5tiFtkeg9+BA3NtWM7sHX1eR6UI2vEGPIRZdBym1EwOPIFdh0cDgHVwUG4pdrZvxJS+BIuEHXBUM1NPLVlsIEJ6RQz4cEz2a5iUZ+NTp4NwWnk4NirLYzPgPP9N8c6jmNxPjH6HY0HaEQBdj9lnRjxbgZ3ObpweWhuz24oAagPMtvMwdd+FndDOeO/uaP8w3uB9qE6b9Bmo6y+LdWONtX0sbgbe1W1jktdGm0V4546kOp6SIN1QjDkE7+ZdUf8QpsJdqP5x4X7sfbcFACk7cscPjTmsH+0exmAdi5XI5/CmDcPs/WyMvRYW5r+nH/ZQf+ygnNBITEHLccBscgw2AsuWBcU7e2EyLy3uLJMwxdRTxWAq2g3HnsqyCw6xlJpyKyrK6MQbNw5r2guKdltSpXO2is+76WcZiKHYgWVIB47nZtZBeJfy9Hw33q1uep7WyrzXcqqfHZSHF8AbsBRrtLIswfKuZNllmI0TtCHxbCnezHQlllLFzlNuDcWyaJVpo/6yWFLQgfEsDcIsXVSCrq24WmUkWpF2pnlyIdk2g2DpFFP0UU+f1yODqcrrZwnuxwD1KaRfjL/o+j9dBvIXXbm7fdV3YzZcH6veydjKbuX/ZJ9H4CRAlkHx7r1YQE/HMiblzRVYXj1J5T4kJdSpu1Upqb5lGQhAou/YSZL/ulhVfwsv/lBsmG2CjbdXxPM/Y6u6HQv6w7EZsA3WVqOjzduwTXRrvH8IBukpLJQnYit7AU4MXI7l3BphjYEAtKqSE7oLC9Qj434x1ZnlrbEp0IVNhqFYpS+KueyMARyOBf/VVKnjdkwl87EQH4sp7Tkqzbg9Tk8tYA3Fqdb0f5glCOtgTbYe3u2RWMstwwvqxmngSdi4e5pKew3GoLbhxY7AqntevDueyh1pUJ2bXCfG+C0G/GUH0EDLFMx2d9H873NeFuWFAKgeCazbOqp9lu/Uzf4ytlPel6q+Wf9rbFEvJQU1A+1lV9akkB5oedmCUpb/BU3oTIEIjJ1SAAAAAElFTkSuQmCC" style="height:18px;vertical-align:middle;margin-left:4px;"></div></div>
+      </div>`;
+  } else {
+    wcbEl.innerHTML = '';
+  }
+
+  document.getElementById('wc-modal').style.display = 'flex';
+}
+function closeWCModal() {
+  document.getElementById('wc-modal').style.display='none';
+  const done=()=>{state.tab='history';render();};
+  if(_pendingPBs.length>0){showPBCelebration(_pendingPBs);_pendingPBs=[];}
+  else if(_pendingBadges.length>0){_afterBadgesCallback=done;showNextBadge();}
+  else done();
+}
+
+function showConfirmModal(icon, title, msg, onConfirm) {
+  document.getElementById('confirm-icon').textContent = icon;
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-ok-btn').onclick = () => { closeConfirmModal(); onConfirm(); };
+  document.getElementById('confirm-modal').style.display = 'flex';
+}
+function closeConfirmModal() { document.getElementById('confirm-modal').style.display = 'none'; }
+
+// ── PB CELEBRATION ───────────────────────────────────
+function checkNewPBs(prev,next){
+  return EXERCISES.filter(ex=>next[ex]!==null&&(prev[ex]===null||next[ex]>prev[ex]))
+    .map(ex=>({name:ex,val:next[ex],unit:repUnit(ex)}));
+}
+function showPBCelebration(pbs){
+  const list=pbs.map(pb=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fff7ed;border-radius:8px;margin-bottom:6px;">'
+    +'<span style="font-weight:600;font-size:0.9rem">'+pb.name+'</span>'
+    +'<span style="font-family:\'Barlow Condensed\',sans-serif;font-size:1.4rem;font-weight:800;color:#E8731A">'+pb.val+' '+pb.unit+'</span></div>').join('');
+  document.getElementById('pb-list').innerHTML=list;
+  document.getElementById('pb-modal').style.display='flex';
+}
+function closePBModal(){
+  document.getElementById('pb-modal').style.display='none';
+  const done=()=>{state.tab='history';render();};
+  if(_pendingBadges.length>0){_afterBadgesCallback=done;showNextBadge();}else done();
+}
+
+// ── MILESTONE BADGES ──────────────────────────────────
+const BADGE_DEFS=[
+  {id:'first_session',icon:'🌟',title:'First Step!',         desc:'You logged your very first workout. The journey starts here!'},
+  {id:'streak_3',     icon:'🔥',title:'3-Day Streak!',       desc:'Three consecutive days of activity — your habit is forming!'},
+  {id:'halfway',      icon:'⚡',title:'Halfway There!',       desc:'12 sessions down. You are right on track for 85%!'},
+  {id:'perfect_week', icon:'🏆',title:'Perfect Week!',        desc:'Three sessions in one week — absolutely flawless!'},
+  {id:'final_week',   icon:'🏁',title:'Final Stretch!',       desc:'Week 8 is here. Finish strong — you have come so far!'},
+  {id:'all_done',     icon:'🎖️',title:'Programme Complete!',  desc:'24 out of 24 sessions. Export your log and celebrate!'},
+];
+function getEarnedBadges(){return JSON.parse(localStorage.getItem('fit_badges')||'[]');}
+function saveEarnedBadges(arr){localStorage.setItem('fit_badges',JSON.stringify(arr));}
+function checkMilestones(workouts){
+  const earned=getEarnedBadges(), newB=[];
+  const total=workouts.length, streak=calcStreak(workouts), week=currentWeek();
+  const wc={};workouts.forEach(w=>{wc[w.week]=(wc[w.week]||0)+1;});
+  if(total>=1&&!earned.includes('first_session'))newB.push('first_session');
+  if(streak>=3&&!earned.includes('streak_3'))newB.push('streak_3');
+  if(total>=12&&!earned.includes('halfway'))newB.push('halfway');
+  if(Object.values(wc).some(c=>c>=3)&&!earned.includes('perfect_week'))newB.push('perfect_week');
+  if(week>=8&&!earned.includes('final_week'))newB.push('final_week');
+  if(total>=TARGET_SESSIONS&&!earned.includes('all_done'))newB.push('all_done');
+  if(newB.length){saveEarnedBadges([...earned,...newB]);_pendingBadges.push(...newB);}
+}
+function showNextBadge(){
+  if(!_pendingBadges.length)return;
+  const id=_pendingBadges.shift(), def=BADGE_DEFS.find(b=>b.id===id);
+  if(!def){showNextBadge();return;}
+  document.getElementById('badge-icon').textContent=def.icon;
+  document.getElementById('badge-title').textContent=def.title;
+  document.getElementById('badge-desc').textContent=def.desc;
+  document.getElementById('badge-modal').style.display='flex';
+}
+function closeBadgeModal(){
+  document.getElementById('badge-modal').style.display='none';
+  if(_pendingBadges.length>0){setTimeout(showNextBadge,250);return;}
+  if(_afterBadgesCallback){const cb=_afterBadgesCallback;_afterBadgesCallback=null;cb();}
+}
+
+// ── WEEK START SUMMARY ────────────────────────────────
+function checkWeekSummary(){
+  if(!state.student||!state.workouts.length)return;
+  const week=currentWeek();
+  const lastSeen=parseInt(localStorage.getItem('fit_summary_week')||'0');
+  if(week<=1||week<=lastSeen)return;
+  localStorage.setItem('fit_summary_week',String(week));
+  const prev=week-1;
+  const prevCount=state.workouts.filter(w=>w.week===prev).length;
+  const streak=calcStreak(state.workouts);
+  const sessLine=prevCount>=3?'<span style="color:#16a34a;font-weight:700">'+prevCount+'/3 sessions — Perfect! ✓</span>'
+    :'<span style="color:#d97706;font-weight:700">'+prevCount+'/3 sessions ⚠</span>';
+  document.getElementById('ws-prev-week').textContent='Week '+prev;
+  document.getElementById('ws-current-week').textContent='Week '+week;
+  document.getElementById('ws-sessions').innerHTML=sessLine;
+  document.getElementById('ws-streak').textContent=streak>0?streak+'-day streak 🔥':'No active streak';
+  document.getElementById('week-summary-modal').style.display='flex';
+}
+function closeWeekSummaryModal(){document.getElementById('week-summary-modal').style.display='none';}
+
+let _pendingDeleteId = null;
+function deleteWorkout(event, id) {
+  event.stopPropagation();
+  _pendingDeleteId = id;
+  document.getElementById('del-modal').style.display = 'flex';
+}
+function closeDelModal() {
+  _pendingDeleteId = null;
+  document.getElementById('del-modal').style.display = 'none';
+}
+function confirmDelete() {
+  if (_pendingDeleteId === null) return;
+  state.workouts = state.workouts.filter(w => w.id !== _pendingDeleteId);
+  state.expanded.delete(_pendingDeleteId);
+  Store.saveWorkouts(state.workouts);
+  _pendingDeleteId = null;
+  document.getElementById('del-modal').style.display = 'none';
+  showToast('Workout deleted.');
+  renderContent();
+}
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+// ── TIMER STATE ──────────────────────────────────────
+let _timerInterval=null, _timerStart=null, _timerElapsed=0, _timerRunning=false;
+function _timerFmt(ms){const s=Math.floor(ms/1000),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function _timerTick(){const el=document.getElementById('timer-display');if(!el){clearInterval(_timerInterval);_timerInterval=null;return;}el.textContent=_timerFmt(_timerElapsed+(Date.now()-_timerStart));}
+function startTimer(){if(_timerRunning)return;_timerRunning=true;_timerStart=Date.now();_timerInterval=setInterval(_timerTick,200);_timerTick();const s=document.getElementById('timer-start-btn'),p=document.getElementById('timer-pause-btn');if(s)s.style.display='none';if(p)p.style.display='';}
+function pauseTimer(){if(!_timerRunning)return;_timerElapsed+=Date.now()-_timerStart;_timerRunning=false;clearInterval(_timerInterval);_timerInterval=null;const el=document.getElementById('timer-display');if(el)el.textContent=_timerFmt(_timerElapsed);const s=document.getElementById('timer-start-btn'),p=document.getElementById('timer-pause-btn');if(s)s.style.display='';if(p)p.style.display='none';}
+function resetTimer(){pauseTimer();_timerElapsed=0;const el=document.getElementById('timer-display');if(el)el.textContent='00:00';}
+
+// ── PENDING MODAL QUEUE ───────────────────────────────
+let _pendingPBs=[], _pendingBadges=[], _afterBadgesCallback=null;
+
+let state = { tab:'dashboard', student:null, workouts:[], logForm:null, expanded:new Set(), editingId:null, cardPhoto:null };
+
+function init() {
+  state.student  = Store.getStudent();
+  state.workouts = Store.getWorkouts();
+  render();
+  if(state.student)requestAnimationFrame(()=>checkWeekSummary());
+}
+
+function setTab(tab) {
+  if(tab==='log' && state.editingId===null)initLogForm();
+  else if(tab!=='log'){state.editingId=null;}
+  state.tab=tab; render();
+}
+
+// ══════════════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════════════
+function renderSetup() {
+  document.getElementById('app').innerHTML = `
+    <div class="setup-screen">
+      <div class="setup-logo">
+        <div class="icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABQCAYAAAC6aDOxAAAmYUlEQVR42u18eZhcVbXvb619TlWd6u4MhIQEkjAPBghgk6S7ukMzGMQn4oAdvYp6xQsiGEKqOgMotyhUBJLuMAjmwQUBUZFGr6CogAOV9JAAUW64NCCTJEICgQw9VJ2qc/Za749TPWRCwHh97927v6+/7jp9zj5rr73Wb427gP8Z/zP+lkH/+PdnCVkAPT070jJtmiIHADkFoP9NGJRlNIExoUfR3m7f1aPNzQZvTCPkIUBO/j9iUJbRfDShfe7ODKGqWRdPALvjreFxbKVamWIAQKxlUe43zFvg8BsDv4tt3oUpzfcatD+tf29m/f0Y1Nxs0N4uQ+oxLRvzxhWPh1ItgEMIUiNKliADRNQvqgVSKQGAEsUAShKoWqHVIDIE6gf0JcCsLVYPPIlf31gaWkNzM79rifyHMShizBCxXsOiOiI6XUFTAGxV1icN8NTAANZj7TXb38mUo5vmjwmtO9WCjiM20wDsC9VXVe0jfseyzj29+/8yBmU5+p0TNDebxMaD5hJhjoK2MeGRQqgd6Frat7snvYbMVwl4sWDlUaxeXkTThdXI3zywR3BuurA6qaNOUtXTAIxVtb/zTdU9yOdCQAm4gvaW6u0dBjXfawYxJpFKf4qIP05EPRbm7lLH1S8N3pZsyHxITewLYku3JRz7eEni13BoH7CsM9lJfARB6beA/bGa2GUk4QtFp+ZKL+g/T0Gb/a5ldydTLVkxcru/qm3D4JzxxksOMep+RlWPVcL9fueyH+5M0z+SQZGZRk6qGlumi+oiKDaq4jt+d+srO9+bSKUvo1jyDAQDd6vSaBDPAEsaltIKKjLJRFX0gQwBsj+JPAuiqUqUJME9IJxfrMLH8UjrQDLVcp4V+/vS6uUvAICXWrg/SOZDMYVUlxa62/4YSfXf5ibQ36ZSkRh7qcwCBU6C6lK/u60LAGKN6SNY8S0isx2iPy92LbsfczJViaK5BGovIKWvgvSTSvhPgj5nlUqGNK6EtYCzEDZcwyLPiON+HSpvAXgF0Kl+Z9v5VfWZCZb0EQV/wrgYKOSXbRpS1/rMDGVdBKXH/K7WpTvT+l/DoAoYjq1dPNqPB9cDeK3Y1XbZ4L8TjQubDHSrFbkaZF4gtccW3ZqPAJvhhcl/IdHnC92tDwJKaG7nt1OFRMPiqZ6H7cVCabqSMaXO1ke9hsy3oCoK6iXX+6AEhbtLXW134AOLR+M3EfAnUuksER3mWpnfu3r5lvcK4PRemROvW3AYGb6eVG4vdi3/SaKxpcH39MlEUc8Cxz5BNigp6Jek8n5Au8loV2HVdRv/dluQZe+R3o8DFAD0aTC9qCpVALYCmOV3tp1ZWZd6DZmPKHCBiGbK3W3PvhdcovfCnGSq5XghvdqEtGhgzbJ1Xt2CmUJcTYSzmNGjipMA7K+qvwWF3/c7b1i/O9NdDmKHgXEwVPZT1VFEkaOoymUy1AvV10H0ihsEL/SuXr5lhwnmZKqSZaqRQBeD7X1QXg7VG9RwZ4mLm4HxPvK5sKo+c4xlLCPB5cXu1sffLZPo3TInAmNZKhT7SsnEX0NxS8xzYvep4nYiPVFABQa2KtNnYXWZ3916z5C61H/tQHbD00RpOqt4Ct0CpVfBslFC3UpQHwAUlGCisSBMBNEBBBonRD4DT1mEvy2tan15BzWsz5wEwmfBdBeB71C1j/r7r79gUKUSs9NTYOkWgr282HXdE+9G3ejdAHJ81uKD2AlXiJWvllYvfyHRkG4E0AZFJxF/VFUuBQAf5peeylHF7tbHKzjSCNJPElGSlB8P2XaUV1777LuxLrHUwiMdw7MBmiGQkor9aamz9dHIL8o66EfMS/RfBkWdAs8axQplMYXOUU8BOUnMTk8hoVttyPPKa5Y+/06Bm94RE7NZwqObk4nQ+xETrih0tK7FtGwMPbmy15DOKfAhhp5nQRNKnW2PDPk9kSpeBFAZhB/u4PUO+ipvPB3R0L8/Ye2Xg93Hcj00cscTqZZ6MH2GRJJk+KbCqqV/AADULh7tJcLPgeUxFV5BxG+xlc8OdLe+AQBVDYuOtrDXer7zma1rE317J1PQlHUiKcjc6jVkPjESLAe950R9ZrGXWrj/jj5P5l+9hsw9idTC2cOXldB8r4m83RGqO4hLjUvGerMXzfRmt3zUS7WcnWxcUotpzbGh9+30bKI+nfIa0j9KpNLZkfPEG9LnJuozn65Y1MtiqYVHDm1aY/pMryHzvZFre+8SNAzK5ynk4GJX22VefeaTLMGqgTU3vB49rwBIBy1HYnZ6CllqVdLH/M62ZcPzTNs18h6cv/aSSeK5XwPwSXbi+4FdQAJo6AMwz8OG1xW7W28eVosdpcpraLlEoY3KWDgSn7xU+iplZxrECozO9wv9m7D2liByAfBmsbPtpr+GR+ZtcafnJo2nBg4F9CK/1H8RNj6h8QMedMQ4t7lTU1vCDd3PAWCcMT2GFx4LvfrMDChaodTmd7X9KFrQyYSemwXI667hSc7G69OnIe7+ip34aQCqEfiPqi09AgnHwcTGQO04iic/bCaf6Ifrv92B5maDnpsFPT06OH+44dvdzpSGDaR6jTO5/uXwL90b0PSFhKtVVaS6DcBhjoP7yt3f6UdzswnrJuedF8uLeXL9OvvQbW9G8+T13TGoeQKjZ67EptQvA+jG8LEbX8EH/NEuvDlE4SOquNCZnOoIvxTrxW3XhonUJbPB/HUoXeh3t65DU9bBKzkbvTjLQH4nycnZZN2CM8iNPUiKMVAbQO28YmfrV8MN3T93J83+iZI0ENFESKgQmR4eUHczHr6tPCz5eQXyiqasE3Z8e717QN2jMHStmZzaZDu++3y4ofsZZ0pqNggrVbTBTEkdZTdMfhr35WzsoMbnSdESbuj+92itPfrOVWxQ9BtbzhCV0/3OtnTkxi+4mJz45xXWF6tfKLlVryCfC5P16ROE8C2j9M8D3a1v7ORr0BAQDuJEe7uN1aePMsZ5HJAkwICGzxc7245CU9aJonIgmbrkdDWJh2DLVgHfKB0SAa5SRa13oXlU3YJ9yobuIqJvFDta10T4mX4Q4H0JYoudbakRWYRroLar2HXd/XtSNd4tg6ZNU2SzrKKfA2M5AOCMeXFi5NX6z8HaV0phaTPyuTDZ1DJRCFdB6SsRc5p3dsTUa8pOHiagGWjKOsy4C2yqIVKukBIDQMjnwnhq4Sle46I7hdw7IYFQvNoQ0cYBlb4Kc7CjsdAIj5qbTe/q5VtIzfkQvSIxOz0Fzc2G1GSJzRtk5auJxoU3evXpj0WU8fUg59NoyjoRRr4TFWtuNrj5Zkna2g8DVO13tP0MTRdWJ/z4t4r9Wx5w4tWhsvzAdt+wCQA5B9TfAshyv3v5ukFcGZqnp0cTqcwKYrrN7RvV7BzYWAh/dckfkwe8/0vkVl2A0A/hxGKAEsiMdabMOsaZmprDjnM9mdhxZNxqaBhA9acGckG5q21jtKkj8CKfV0TZfUJPj6C52YQP3drrHph6gYSuCEed/pNw1AGbYm/+6bfiulcRm5lEemdw8Ombw46rtjtT6o5xpbRPuOHqnkGa316CpkWcVMHHbMh3AllG/uZ+KA7zRk++DKrvK3Vc91IkoumLFfqk33XdqmgXRkhOZR6QFghIEJtjmd07Eg2ZnynRYpVAQQYalP4J1i4jYhA7Z7OJ/wtsKBr6L2roX8PAjOKqq+f2d7T2ROq6oyWsOmnxsaOb5o+pqHEkSU1Zp9jRugaknYmNa1rQPtci7h1Ays9b0o+pYm486P0iAFJDd4H4zB1o3jODsoxclNtRkB95nDmJpxaeAvC9ROh1OLgZ2SzHUy2HqqLR76pZNhI3hkYuyiz6nW1p1eIsteF2DUtlMu5HATqUiEkh9/vdy+9RkiMUCkhY1LBUIuMQgD8VO65dMtCxbB3OmBev4NcOWOY1ZK5RcteVrbs2Pjtz8NAa8rkQTVmn2Nl2PSlOcBsuObrQ0bpWVPIGzgoSvFiaM+o2NN/LpVWtL6tie7IxU4tcxYUYMXZ0lJrAyEOsyJnE+A2yWa7+ffFIa8PLYdzXwrD/B+XOGzejA6BU+hIo3QjkBBOaaZfSzskQ5CrqZlXARGAnBgkAVR/EcRK9O9aYmcYmcZYGRYET9yAhNCyF5CQ+lGhc9DiLnFf49bInh1wDAIPetwJHQS1gYodwWDoGwMto7mG0AzgZEhlOuc6omRcAF7gxrA1s8G2Oeed4vxmgovP0bQCICQ+J6JkA1g7yYPcSlM9ZNGUdAh3qhroSuZwEgZ0EjoVqwz9SmHgGUEo2LDiOCHG/u3XljuhfceTyuRC5nCTqMwd6jQuvBLtdFKsahbB0J0QupnhNQtUSS9htgJOj+JSgtvSgqmwh13M09MtEfKIydXuNi672mhZNRvtci/a5dlBaCYhy3GIFaitraR4hwfeaYufy1SCI17Cgrj/f9iarfAaQV6D6ydHYVg1AC05xFREOxLRsDPmc3YOKZRmAVtmBaQrt7V29fEsilf4skx5NovdA4JTCra8CpKp8jpL5wU5uAgE5cRsuOTo5e9HlXmPLL4nxJMWqLweIpdTXUuxq++diV9uNEgzcokFpycCaG15XwfTBeWJWP2+snAyxT5CbjEFDQCVBxl2MUJ/yGltu80669BPVjfPGD1rIyqsZZHaQrghTno5wSen7qvRPESTyDQTeT1Vu254f04va813kb+4H8KY3Zvv0aM5hNeMd1AuAisxU4D+it/LTAKDGOYWB/8TaW4JkU8tEEPb1O5KrAMWgeY0SVAsucTnxJNi9ktzkh8hJjNFy/0qi8kx///XXufUXHwMAfseyL/vdy68BQATsoyoAOxQwLxxYvfypwqqX6tSWLgTozyADDYsBCGMoVn0uxWt+YtXtrvAnIFSsvuzG4ESYQn7Xsm4CVXuphfsXupY9aYO+1RSrPiOR6s9g7S1BxGl+EmpmjuTFjgyacLRWwskjHKUn9pk5r0ZIvwUTO17C4m/jZacDACTEqSD8EcgJmq7Y0U1QmggiR0O/T4PiSrHlzxc7ljYVVl33B2/jgY86jveH2KxF70NT1kFzcwyAKnQqIoAOYZwlXsPCVtSO5WLHsu8Wy/5xgG4BGQcqvpZ671G/93YQtVXEJ9SK8VJGFZqyDrwtZhdcjYh7QqCnA1kGO0RqXybgLNRmkwBgRNeB5dCIF8Omfhik2+daIMuq/aMGbHn9wGM39CWbFn4JorUMavPd8iMAtgNyIoPviDCrAmYVDCp2tS2JzZp/J1zPljuu/tNgWYbg/gBs6gCCMf6NyF/7AQBUVZ+ZINCjISFA7BIZwHXTCRp1kqZabiJIABWHHI80LP6k2Nl2zk4bopFuEwA9pIJNO1rT/BUWyMFa+ygbXAjk7gDS60E8S6ErsDZXAICBct9LiXhNdeSuDFtkGhkOVDfOGx+Ke4Xf1XbRSHc+2bDgSwV/4C64VU7C8A2+33fhoGjuqdKBM+bFvX7vywAuB9G+sEEIEJETMwjKZxa6Wx9M1qc/qI77a6goRF4GYSVAn6RYVbXackSULQPsQMU+7n+gqi75u8LxSma52mAMQQ8GqBrEpKobic33CVhZWHXNg7sLcxKvTV3hO2/OS2L8GAnkywrphtBLg6WjRCp9I8F8u9i19LXBZyvil43MZuhMJObIMjRdUcm9ZLnQufw2rL0lqCI+lBTbsPaWYGT+ZYTSi3dSZkayceG/ev3xtWBzPYj3BTHA7ACqIFZlPQcAhFBHbAA2pKQvFDtbv2hJZ2lQuBeq0LAcAlDYQIh5RuI3fWvV2vuInZPIuNNBXBPpl4CIJhGbRWDnF4lU5qdo+kKisq4oB9XebgnYEiuPO0hCEwPxJ5lj32GHTx8UFCLqJYOJI3kSMSgbXQoZ+6pI77D6UJTDqT3fjRakh4Do1chaTKMdE2HNxkul7wLcx8BuDqCjCQTYYL3a8qeg9hWwcaCiqhhd2eA6KICwHBK7p8TrM18sd7T2FDuWfkoluBzGNVAVsGGogEzieHK9g7VcENigsKO6iWrgi4Y+2Bv98bgd11Apg/OwZdP1hmma33nNelJ5CMQ/Kprwh4NSpoptsLpvJHE9IxjUM/jBjBryLVKFKjRdWI3abBLj41yxppNUZeOOQJZlgDS+fv8pYP4cbFlUApCJQzXMG1drfeVfgZzREAnBDjPRT6L4S9+vGlaMGVx2nNsTDS03xerTR1nBzyCBBRujKm+p6ltQu00D/xsWZpprZYqKrEMkmBLNQQLireL3/sKQ9FRCDxmmlV8DEGU+ifrVhvt4mrw52dhyRnRJC8oyeo+etEISDBQBIMF6sYbeUaY6jGG7e3sBeEih+yjzi7uLW9jEyhCx5CaN2tKzYss5v+Pae+KNSw7x2N4PojHkJqDBwMri/nV3JBvS05XcCZBQwcbAhhtAOplj1RdSaeBLIA0BMgCElT5gAmdDkCgn/a62DWhqclyefSTKRYGqwokRwuDXRbfYDIwH8rn+3caXZLdAaFoFnNaQMSwqfUSx5wFAhAoEJPYci/HwZ99UtQK4TcnpJMMbKwFsnKxEop0bxp3Igi19TUlPVsiMonnjBGZ6Ltm4cAUjfBLEx0Bh1Za7E757FtrnWlU+lYyjIIcg9pliV+tUKD6mQWkTOfE4wFVDG8d0eN/jV7/lr2rbUFW34FjPznpJgtJ/EvHxkBAQS0p0nCejLo1pYVKl0DC8tgqtJM4AgeIAUOhs/VVh1TUP+quuWVlYddXGSEHEDvOgeTexmJLVyjWv1DtOma6HLbtq1QewjkkNSHdTKoksnm91rUf2ggQm3KKEE8hJgCSE2pKADAmCc8RLsNew8FcgatCwpCBSZWefeEN6TrGz7YHE7PQfIdIKNmfDhhrBg97jzV7yNdjyz5Wxhpz4FEgAtWUF0TBIO4nLuNR3PuZkDkIuV9jBikUMULXClUxETtkZS+CXhPVnpfw1f1awSxrV5oD2XSWISQsgSgAAuSoE/JsGxW4xkdopKFDh2EhgHxq157sJQ3lyE23M5gQyMUhYeM0G5XMVtJFcj2HNQb6UP8re6DMgQTUAhgoRZAJz7OFkasF5UWuLtIKYASEYx5ATZ3Jix3HV+K8DGkqp0KSiD4J4uGyjCg2LFtCV2NJXrlihHWBAhGJKVETt+a6C/hdsuAbAhxEGpwIAC6qIqLirilWyaSJmu0KrAaAw8dU3hOVBxGuegaJUAakBBmpGAnu0S6SonmQA2h9qIWI3aVhaSsIzSt2t3yPoepADJsxhmIel1NsHdqJVgQhkCBqqEt/iNWS+D9U7IaHAxAhh+V4E/nkaDNxui29dz4ae8LtbV8b6/HMgWiATJ0BXMtFxTDjB72o7O/LRcsPMyQ5ibFgDIMDaWwICniM3MR1hWQx0bcXvrBbR7SNxq6JiVyiQg6jdbECjB71jbshcSazbBViPpqyDsP9NK5gwrKPtFY9fCXnypTFzOgmOgkoNGXNQobh9G5qbDV6lfqgFCLOKnUsvTaQu+QqZ+F1QIYVuh4Q/JDZfibaMz4EqYIOQXNcRsfcXo6aofxuZ9bQbk65qqURE1Qr0DXQsW7ez3g/9VdlMgjMBpK/XzLhoXOjE7lPVI9gxlxZWLf2PikdeYwxtLo3ALR7pUHsxu0krEpJszNQSO0dqGOxDItOQz4UQvEyMA3aJmit1sXJHa09x5Td/SqpXIjbqioRXNQPt7VYJAVQBYBKaso7fdd0P1JZ7yE0Sgbb6na0XIrTNIHqj4jtJ5LiWhAi3JhoXLk/Objk9cv6izeuX0AdQigINSiCb5UohcNdCxKDPRjoFal8KEvEkFGfB+pNV7GykFtZEHNVRhFKlAyWSQB7Bbdqev34bSHV00/wx1jhvgZ3LofJjOC4lUuk0HH0ZqEjQiKRSZVcZyHK8IT0HJjZV/d5QLQ2azDKgUOgoYFsU7xD5EKtQnQ9kudjdep8WgxNVw++BjZLrOSBmqCaJnUsU5qFEOD7vzVw0GQDgJgNSlCrsYORyUqFp1+T7yYO06kSoWa+BxpVit7Oap4TpAcxJDmDmvFEgcH/HDW+OBPcR6Y6siZhMm0vWPbqUv+bPUvafAXARxE4FIaMhphFpobrx0vEV80477lJOWPkwYlYQHHBEGKmWQQQCishfvw35XEhAoLaMJMzvB711/4m2DcVVS88la2eIDVaoYhNMDASA2IBjyZlq7CGVN4Yg8itrMW9bIc7lBDPnjYJyld/d+gobvpK09CAgWlrV+jJyOUnGYoeT8laAdJAXe0h30LMkMh3IckylD2LfgIm5pLIM4j6nijdF/BlD/cm7FNpkAkAEVRBpueK1BlCBgsfE69OnxRsyXwLxMWTiUiD7eQBA9SQdDFkK3W1/9Duu/UqczDSS8CNqg6vU2qttsXeO3926crA8pID/V0voUcxIcePOAOmfRzcuGUsOpTX0v2WJXqgkxwiqxynpczs/PiLd0SwVa7kGRPOBnPSuxpZYffobpEEdcWxCyd20yQvGPqowZwP45QigHomMHkVpUGuU30JT1kHQJ1AFQcaS4/yG2IFKCDgxaFiM74Bl7bDIZhk9R9P29rlbAfyi8rMT/lYkkujtWwwi/FEmnEZK95YpOAIa/yaRriHBQFTjhwhwjIThrSNTJDv5QaRAlktdy16EIp5sapkIKDmObGfB5xjwPNlverFr+VoQJo6qW7AP2ufK7qlTBTsGhiZWcjSHqNooSQmGBKXNUDwv5d5b/Cr635EVHJELzuUkyk9VukGask4lyVYR/SuowqdiRcV0j80Z+ZxF7eLRACawK39RkcNV/axAX1KSI9HebmtmLBkHUHV5zZjndq7a7raqQSRPSWA+ANDdxr+oHLrmLTHOMQiLBYAeI23pCpjnAlixc8lHwW8QiKAiAlnh1S+4H6BZEKsg3qLWXuQlnV9v/c3ILvvWPa0vkqhd1KaH0A4otFApb+ge+rcZ7XNt0gs/JcBvYWkCEV8FQckSzg46l60DQGHcnkqCZ6IsKRzkh5Nuu1Y1AKjwzwGdDQB9j9/0lqpexwi+R05ifLJxwRmFUu8PAD0FtdlkxULQoFVTsQ9oWApBYIAPpVgyDSiRiRHE/tLvWvrjrVsTQVXDoqO9xiXNmDlv1HttKCWiQhTEU7j7EvrTiqYvJFRxEhv+fQiuVWCJiq4wVrcPFipU5RQR+fmweu25sqpobjaVJvBisjFTC2TZ727rksB+DCpnqdJCrL2lIMCvEon+ryCXkwj1c4Jslkurl7+gsF8CmZCMCw2LFZ/GDxV0ppdKP51I9D0vCP9AMe9ez3XOHWlF39EY9GsUAxG+VnY8u1PjVy4nXjjuywL9XSG/bBMBTUTmdOM6D0drzGlV3YJjoZDS6uUvRCpM76z0TCT3iOBzg2cvwNohYfkeAA/EUwtOKXW13UFAbbxuwWGRikVVWWSz7HcuvwthmBIJfwoy/eTEDTkJh2PeWIrXTGM3uT85XgxhEcT0zM6J8nc6FFqRoEqAORT+ZBn5nI3PWnwQlGa6Dh7wGhd9TyV8jkh/ZMPgI5iTqYqUhT8Pxb17eoezW5+hudkU25evTqQyX6xqbJk+0L7sKR+4K9nUMlEC/ToRDhzduOTJstg2NvgmgE9X8EuHn299HMDZXt2CA5RRq4aOhtgppBijRC4R94sN7yl1tz0UdWfQe2jy5j4oWQIXd4OlITnBMmKZZ0M6W4ECwKeGGt5f7mp7CABi9emjAB3rd7etRDbLQ5Xgt2XQiOCVVVeIYh6A8wAQyjKJCEeC3T+UpXxpsattkZdK571U+qpiPnfZUJW1vd0O5mOKudyrAF4F8MCe2wDp3UlPxWcD6RNwXKO+vj6ketFCQy+V/oYS3S9KRxDR6wStArC23EuvDjagMmM+iG59u1ftQe/ziuZmEzx022vulFTKnVo3Ktyw+pn4QSdbIb2AgD8B9LJzYMMX/c7WK90pqTPcKfVHhQ/dthrZLCOf16EfZBnNFzHGTzM46GTGzIsIR4Mxvtlg5oSoZeXdjp52BYDw3NOfM3/a/gLg3BNu6NyOg05m3An1GmovVMJ+avXfiXAsKX9FNWz1u5bfgZMmC/I3h8mGzIegmFzsbPveYMvPu23iJGSzNPrRbaNKobkjZvVctWUK3OQ03012J4LeHxObEIJHi13LvptIZb4jCG8sd13/3G47wP6rRmphTYJkvt/Z+s14Q/pcVvq0QkMi+rdiZ/XPULvRwMS9hBO703H1vP6Ta7Yg917bgSuOWTzVcnqiIXPriGNNN3mzF3d5qcwFVbMu3m+onXa3paC/82jKOju0Fe90wM9LtXw0Xp/5YmSAsrFKS/PNycb0mXuH5qE+6fTlifpMZrDr3Wv62hVV9ZkJI4j5Rx8xx6691yPy0hXmeI2ZC71U5sp32if9rpjkNWS+t0Mz+d45lPf3HdksDzInWZ/5sNeQ/v4OvUZ76TBLdLJwTr/nDeBWy/hmeVL1C3gDUvG+9W3L0Lsk+N/2TCkNZSmHcYx2fccuOEe7paNiTb2H+2uVcKkP/gK6ru2vLH2v4iQNiWrt+cm/77Yrvffnsrw7uuOzMwfXnLZk3Eim7d3jUACSsy+ZVFh13UZMz1QlapxxDoXVMPpGf77tzR0Iq91okm7y2MIY+/Tw+fYsA1eoV5fe38TcUf0rr3l2hCQR5mSSeKR1oLopvW9/vu3NRH3mQD9W/SryOTuqbsHYXnaCfUKf1CZpa3WilJC+8T7XbET/Rhqq/I48Sz+UF8lyPDVwcKlr2YvvXSreCei1t0silf4MMw4L2fyQrD2HQAGTPlnYUvMwenLlkY94qcy9Rbd4LjA+RD7nDx9AyXyaSI8vdrUtGdrNXE68+nQzmCwUB4Loz4DUFzvbFlUMxE1kYg+R2r+oBYNkEojmkcHnYeVEkHu82uBwhV0BEydWPdmG4b2leGlTUmsOlzD8KkHvh+pBYFNS0hNUaGnEtLd3Sd6lKGfZa+yfoUqHQmUGEQKQ8a21PzTW6ZeEOZzCYkjM46BYoGpuJoQnFrtGLU6k+pYYJ95tw9IMAFOI6W4ovupamW+CmPUT5U+TkhXGAARTlHkdQY/zO5Zdm0i1fJeM3A5rJimkmogLgP1U0R/4nBevOktBjaz0GwIeH6hySvGAxrMNxhVN9VrP9p+vVrYQ0YkEPKtEk5VQ9E319TgZ5agLbc+D35mUKWFOpipxkn8OhCaT0p8AbFTQVgWeIRMrFz3vzZir6/xto9eo0hehNNF3kw8WBf8K5JQU74Mz0EOQ5wDeVOyoflyVRvd+cNQ23wu/QOBQjbOOVXtgYq+ySIMq1lSw11py+5RwOIHnqOhbUOoH4FbSHgOWKJBY/BCvUP46rD1VLQ6utlvGEjmvgOhIAC8q0WQFjQVkNfI5f5dvnHlHwerugubmuQYvjS3DG63KcgyAGAlVgzSmpAeS9f+Cjqtf6gP8eCr9z6RYp6AN8LYEyFdwgdWFTR4LKh0M1UnJxtIJIpbQDscdJXdrVZzKodYY5dNJwgMFkmdLlRYXMjEpvhkitl4Js8F6gAqFcKtUQQ6ArQT5kIb+6wCNJZUacPDrfmOLiTCczhxbIxLMhGKAVJ4E8furGzOb+9tbe/6air1jNMfaWwKyUlTFBlW8GWN3uQre0HJwj9913SrUnu96qZaPMlF1savtciJNYpvDw0lYc328GH9MYd4A6esFL3hWmBej54qgbGx1WJZDUSo7ojidRLsMm7fU8GzUnu8AFIQwRxBBQLhPFR4RpiA+KqAojBgPQhUJvQDgTwz0AO6t2Dy+DOAIseYZIkyBygZlOkYJHwxJx0SocQX9jRKkhHaSWGNmGhQnsNDrMDw7QGgIOI7cRFBVt+BRGFeshJv9UcGvK679kRgTDHWu+125bh9AomGBo8JxPNI6UAZ6gGr2O29Yj2z2L4mHwzoC9rdEz5Y6lr0IYC2gRA0t45XcyUD4MikTsaMQ+ym8usXIfvF9GbKWoBtAJiTYi9QxP0RQ/iYO6HdpAFUSs+9DoP0gOAokmHRF8dSa1VgF+msY9I4t3eim+WNwxrx4FJstPMVrWPRlr2Hh/OTsRZfvdBwTVQ3pObvxuDHY1FnV2DJ9t/9LtRyaaGj5/M7XvYYFdWiOvOHBEZs1/31AdKK5atbF+wGAV7fggER95nM73Jeaf+TIZ6pPWvS+vW/mK+FGstx3rIIca3Q7SWAhDoFDdTheJaFNwGGChVgJ+2FiYiQc7tYiVqgQGZTIQgTwBq+N0PdiCBQZ2GfH5iwdUOEYDPFwOt/4IjZJHB2nUkac1fgBU9EEMgYsBsKWgaKoJMEqBCcEWRU1SV/sk1i9vLgXQDoCsWr0jbEGn4AojBIDsUqrUQyiasGkEAWYyLBDUCXwyCxh1MihIFIDitrmtNJ9V2lPISJWGEDDCDiVQEqizCAKoWCoDnaLEQiiYK6cB1EhJROCQWoHsVeIGEoCBSkrAAYBWkX84gBQhCqB6B/2HWn/zw96V/e+XeWhfyPhkA9I8tXHjrWMfQ10q0CPcEuxh/sev/qtPQSvhKasSQZ95xS62u4Y2YzlJpJHBM7o55KyfTyUa9XS62BMIdJyoaPtF/HUvENjQdW2aO4RwWo2y3j0HVjnPQbZf69URRQyaKJxwUmk9GEJ7c1kuJGYR9kg/D0c5yAm6iXV/UBqDOhpAU2FVaNGDlU1b6q1j7HBsaTmZcsyrtTR9ttEqiXNrPlCR+vaWGrhkUw6VxVrmIPtap04gAOVdZNAXjMwR/tO9QPI50p7K1LfexnAfB6AIjH1wQELU2DmjwL0OhRFw3wYE6oVOByQEEosikmktK8QvwpRBwyHgAMAmkyKagVNtBu6n3Cn1s0Uoe22fvJ601szDqRjiOFAzX5KMp4YJUAnGjgJUpzoSvhUuKGrb29tvrP3tDVLAEkZmfGG0Mtq7rUUjiXWsrVmDKskFPQXIipAIQRMEMP7kYRjhWkjA0Ui2keV+oXlLVIhQCnhL7nDT5RPrdoweVrIXCCiF0nDkgoxMTGBAqjECFSjpI8bcoJ/FAbt1RGrTx/lxGIHSag9fuc16/8b4b7SUICLypFtDH7Px+DnnRNiOnx/duS9Q9nMnf7W3c+f3fu5cfoHMxJ/j9Tn/4z/wvF/AEQX1DLOujfPAAAAAElFTkSuQmCC" alt="JCID" style="height:48px;width:auto;"></div>
+        <h1>JCID PE Department</h1>
+        <div class="school">Shanghai Jincai High School International Division</div>
+        <span class="tagline">PHE Summer Homework (Fitness Tracker)</span>
+      </div>
+      <div class="card" style="background:#fff7ed;border:1px solid #F5A020;margin-bottom:12px;">
+        <p style="font-size:0.82rem;color:#374151;line-height:1.55;margin:0;">
+          Complete <strong>3 workouts per week</strong> for at least <strong>6–8 weeks</strong>. 
+          Log each session, record your reps, and write a short reflection. 
+          Your target is <strong>3 sessions every week (100%)</strong> — the overall programme target is <strong>85%</strong>, so the occasional off week is okay. Bonus sessions beyond 3/week are always welcome! 
+          When school starts, export your log and upload to <strong>ManageBac</strong>. 
+          In Week 1 of PE class, you will do a <strong>physical fitness test</strong> to show your progress.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Enter your details</h2>
+        <div style="height:4px"></div>
+        <div class="form-group"><label>Full Name *</label><input id="s-name" type="text" placeholder="Your full name"></div>
+        <div class="form-group"><label>Grade *</label>
+          <select id="s-grade"><option value="">Select grade…</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option></select>
+        </div>
+        <div class="form-group"><label>Class</label><select id="s-class"><option value="">Not Assigned</option><option value="1">Class 1</option><option value="2">Class 2</option><option value="3">Class 3</option></select></div>
+        <div class="form-group" style="margin-bottom:20px"><label>Program Start Date *</label><input id="s-start" type="date" value="${today()}"></div>
+        <button class="btn btn-primary" onclick="saveSetup()">Start Tracking →</button>
+      </div>
+    </div>`;
+}
+
+function saveSetup() {
+  const name=document.getElementById('s-name').value.trim(), grade=document.getElementById('s-grade').value,
+        cls=document.getElementById('s-class').value, startDate=document.getElementById('s-start').value;
+  if(!name||!grade||!startDate){showToast('Please fill in all required fields.');return;}
+  state.student={name,grade,cls,startDate};
+  Store.saveStudent(state.student); state.tab='dashboard'; render();
+}
+
+
+// ── PROGRESS CHART ──
+function renderProgressChart(workouts, curWeek) {
+  const wc = {};
+  workouts.forEach(w => { wc[w.week] = (wc[w.week]||0)+1; });
+  const W=300, H=132, pad=16, colW=(W-pad*2)/8, barW=colW-5, topPad=14, maxH=H-30-topPad;
+  const base = H-22;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">`;
+  // Grid lines
+  [1,2,3].forEach(n => {
+    const ly = +(base - (n/3)*maxH).toFixed(1);
+    s += `<line x1="${pad}" y1="${ly}" x2="${W-pad}" y2="${ly}" stroke="#e2e8f0" stroke-width="1"/>`;
+    s += `<text x="${pad-3}" y="${ly+3}" font-size="7" fill="#94a3b8" text-anchor="end">${n}</text>`;
+  });
+  for (let i=0; i<8; i++) {
+    const wk=i+1, cnt=Math.min(wc[wk]||0,3);
+    const rawCnt = wc[wk]||0;
+    const bx = +(pad + i*colW + 2.5).toFixed(1);
+    const bw = +barW.toFixed(1);
+    const bh = +(cnt/3)*maxH;
+    const by = +(base - bh).toFixed(1);
+    const isCur = wk===curWeek, isFuture=wk>curWeek;
+    const fill = cnt>=3 ? '#16a34a' : cnt>0 ? '#E8731A' : 'none';
+    const bg = isFuture ? '#f8fafc' : '#f1f5f9';
+    s += `<rect x="${bx}" y="${+(base-maxH).toFixed(1)}" width="${bw}" height="${maxH.toFixed(1)}" fill="${bg}" rx="3"/>`;
+    if (cnt>0) {
+      s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh.toFixed(1)}" fill="${fill}" rx="3"/>`;
+      if (bh>=14) s += `<text x="${+(bx+bw/2).toFixed(1)}" y="${+(parseFloat(by)+bh/2+3.5).toFixed(1)}" font-size="9" font-weight="700" fill="white" text-anchor="middle">${cnt}</text>`;
+    }
+    if (isCur) s += `<rect x="${+(bx-1).toFixed(1)}" y="${+(base-maxH-1).toFixed(1)}" width="${+(bw+2).toFixed(1)}" height="${+(maxH+2).toFixed(1)}" fill="none" stroke="#2E2A5E" stroke-width="2" rx="4"/>`;
+    if (rawCnt > 3) s += `<text x="${+(bx+bw/2).toFixed(1)}" y="${+(base-maxH-3).toFixed(1)}" font-size="9" text-anchor="middle">⭐</text>`;
+    s += `<text x="${+(bx+bw/2).toFixed(1)}" y="${H-6}" font-size="7" fill="${isCur?'#2E2A5E':'#94a3b8'}" font-weight="${isCur?'700':'400'}" text-anchor="middle">W${wk}</text>`;
+  }
+  s += '</svg>';
+  return s;
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard() {
+  const {student,workouts}=state;
+  const week=currentWeek(), prog=PROGRAM[week];
+  const total=workouts.length, pct=Math.min(Math.round((total/TARGET_SESSIONS)*100),100);
+  const thisWeek=workouts.filter(w=>w.week===week).length;
+  // Completion tracking
+  const weeklyCount={};
+  workouts.forEach(w=>{weeklyCount[w.week]=(weeklyCount[w.week]||0)+1;});
+  const pastWeeks=Object.keys(weeklyCount).map(Number).filter(k=>k<week);
+  const weeksBelowTarget=pastWeeks.filter(k=>weeklyCount[k]<3).length;
+  const pctColor=pct>=85?'#16a34a':pct>=60?'#d97706':'#dc2626';
+  const weeksBonusCount=pastWeeks.filter(k=>weeklyCount[k]>3).length;
+  const bonusNote=weeksBonusCount>0?` · ⭐ ${weeksBonusCount} bonus week(s)`:'';
+  const weeklyStatus=pastWeeks.length>0&&weeksBelowTarget>0
+    ?`<div style="font-size:0.72rem;color:#dc2626;margin-top:5px;">⚠ ${weeksBelowTarget} past week(s) short of 3 sessions${bonusNote}</div>`
+    :pastWeeks.length>0
+    ?`<div style="font-size:0.72rem;color:#16a34a;margin-top:5px;">✓ All completed weeks hit 3 sessions${bonusNote}</div>`
+    :'';
+  const mins=workouts.reduce((s,w)=>s+estimatedMinutes(w),0);
+  const bests=getPersonalBests(), hasBests=Object.values(bests).some(v=>v!==null);
+
+
+  // Achievement unlocked banner (≥85% overall)
+  const achievementHTML = pct >= 85 ? `
+    <div style="background:linear-gradient(135deg,#1a3a6b,#2E2A5E);color:white;border-radius:14px;padding:16px 18px;margin-bottom:14px;border:2px solid #F5A020;display:flex;align-items:center;gap:14px;">
+      <div style="font-size:2rem;">🏅</div>
+      <div style="flex:1">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:0.5px;">Achievement Unlocked!</div>
+        <div style="font-size:0.75rem;opacity:0.75;margin-top:2px;">You've hit ${pct}% — your Certificate of Achievement and Fitness Card are ready.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button class="btn" style="background:#E8731A;color:white;font-size:0.72rem;padding:6px 10px;border-radius:8px;" onclick="printCertificate()">📜 Certificate</button>
+        <button class="btn" style="background:rgba(255,255,255,0.15);color:white;font-size:0.72rem;padding:6px 10px;border-radius:8px;" onclick="setTab('export')">🃏 Card</button>
+      </div>
+    </div>` : '';
+
+  // Streak
+  const streak=calcStreak(workouts);
+  const streakHTML=streak>=2?`
+    <div class="streak-banner">
+      <div class="streak-flame">🔥</div>
+      <div class="streak-text">
+        <div class="streak-count">${streak}-Day Streak</div>
+        <div class="streak-label">You've worked out ${streak} days in a row — keep it going!</div>
+      </div>
+    </div>`:'';
+
+  // Week complete badge on dashboard
+  const bonusThisWeek=Math.max(0,thisWeek-3);
+  const weekCompleteBadge=thisWeek>=3?`
+    <div class="week-complete-badge">
+      <div class="wcb-icon">🏆</div>
+      <div><div class="wcb-text">Week ${week} Complete!${bonusThisWeek>0?' +'+bonusThisWeek+' bonus ⭐':''}</div>
+      <div class="wcb-sub">All 3 sessions done — you're a Jaguar! <img src="data:image/png;base64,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" style="height:18px;vertical-align:middle;margin-left:4px;"></div></div>
+    </div>`:'';
+
+  // Completed past weeks (for session card note)
+  const completedWeeks=pastWeeks.filter(k=>weeklyCount[k]>=3).length;
+
+  const weekDots=Array.from({length:8},(_,i)=>{const w=i+1,c=w<week?'done':w===week?'current':'';return `<div class="week-dot ${c}" title="Week ${w}"></div>`;}).join('');
+  const bonusCount=Math.max(0,thisWeek-3);
+  const sessionDots=[
+    ...[1,2,3].map(i=>{const d=i<=thisWeek;return `<div class="session-dot ${d?'done':'pending'}">${d?'✓':i}</div>`;}),
+    ...Array.from({length:bonusCount},()=>'<div class="session-dot bonus" title="Bonus session!">⭐</div>')
+  ].join('');
+  const finalMsg=total>=TARGET_SESSIONS
+    ?`<div style="margin-top:8px;padding:10px 12px;background:#fff7ed;border-radius:8px;font-size:0.82rem;color:#9a3412;font-weight:700;">🏆 Program complete! Export your log and submit to ManageBac.</div>`
+    :`<div style="font-size:0.75rem;color:#94a3b8;margin-top:6px;">${TARGET_SESSIONS-total} sessions remaining</div>`;
+
+  // Days-since-last-session nudge
+  let nudgeHTML='';
+  if(workouts.length>0){
+    const lastDate=[...workouts].sort((a,b)=>dateToMs(b.date)-dateToMs(a.date))[0].date;
+    const daysSince=Math.floor((dateToMs(today())-dateToMs(lastDate))/86400000);
+    if(daysSince>=2)nudgeHTML='<div class="nudge-card"><div class="nudge-icon">⏰</div><div><div class="nudge-title">Time to move!</div><div class="nudge-sub">Last session was '+daysSince+' day'+(daysSince>1?'s':'')+' ago — your next one is waiting.</div></div></div>';
+  }
+
+  const pbSection=hasBests?`<div class="card"><h2>Personal Bests 🏅</h2><div class="pb-grid">${EXERCISES.map(e=>{const v=bests[e];return `<div class="pb-item"><div class="pb-value">${v!==null?v:'—'}</div><div class="pb-unit">${repUnit(e)}</div><div class="pb-label">${e}</div></div>`;}).join('')}</div></div>`:'';
+
+  return `
+    ${nudgeHTML}
+    ${achievementHTML}
+    ${streakHTML}
+    <div class="program-hero">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;opacity:0.7;">Block ${prog.block} · Week ${week} of 8</div><h2 style="margin-top:4px;font-size:1.05rem;">This Week's Program</h2></div>
+        <div style="font-size:3rem;font-weight:800;opacity:0.12;line-height:1;">${week}</div>
+      </div>
+      <div class="timing-badges"><span class="badge">⏱ ${prog.work}s work</span><span class="badge">😮‍💨 ${prog.rest}s rest</span><span class="badge">🔄 ${prog.rounds} rounds</span><span class="badge">📅 3×/week</span></div>
+      <div class="exercise-tags">${EXERCISES.map(e=>`<button class="ex-tag-btn" onclick="openExInfo('${e}')">${e} ⓘ</button>`).join('')}</div>
+      <div class="week-timeline">${weekDots}</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value">${thisWeek>3?`3<span style="font-size:0.9rem;color:#F5A020;">+${thisWeek-3}⭐</span>`:thisWeek+'<span style="font-size:1rem;color:#d1d5db;">/3</span>'}</div><div class="stat-label">This Week</div></div>
+      <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total Sessions</div></div>
+      <div class="stat-card"><div class="stat-value">${mins}</div><div class="stat-label">Est. Minutes</div></div>
+    </div>
+    <div class="card"><h2>This Week's Sessions</h2><div class="session-dots">${sessionDots}</div>${weekCompleteBadge}</div>
+          <div class="card">
+      <h2>Overall Progress</h2>
+      <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#64748b;">
+        <span>${total}/${TARGET_SESSIONS} sessions</span>
+        <span style="font-weight:700;color:${pctColor};">${pct}% <span style="font-size:0.68rem;font-weight:400;color:#94a3b8;">(target: 85%)</span></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      ${weeklyStatus}
+      ${finalMsg}
+    </div>
+    <div class="card">
+      <h2>Weekly Progress</h2>
+      <div style="margin:-4px 0 6px;font-size:0.7rem;color:#94a3b8;display:flex;gap:12px;">
+        <span><span style="display:inline-block;width:8px;height:8px;background:#16a34a;border-radius:2px;margin-right:3px;"></span>3 sessions</span>
+        <span><span style="display:inline-block;width:8px;height:8px;background:#E8731A;border-radius:2px;margin-right:3px;"></span>1–2 sessions</span>
+        <span style="border:1px solid #2E2A5E;border-radius:3px;padding:0 4px;">current week</span>
+      </div>
+      ${renderProgressChart(workouts, week)}
+    </div>
+    ${pbSection}
+    <button class="btn btn-primary no-print" onclick="setTab('log')">+ Log a Workout</button>
+    <div style="height:8px"></div>`;
+}
+
+// ══════════════════════════════════════════════
+// LOG WORKOUT
+// ══════════════════════════════════════════════
+function initLogForm() {
+  const week=currentWeek();
+  state.logForm={date:today(),week,exercises:EXERCISES.map(n=>({name:n,completed:false,reps:''})),rounds:PROGRAM[week]?.rounds||3,reflection:'',photos:[]};
+}
+
+function renderLogWorkout() {
+  const form=state.logForm;
+  if(!form){initLogForm();return renderLogWorkout();}
+  const prog=PROGRAM[form.week]||PROGRAM[8];
+
+  const exHTML=form.exercises.map((ex,i)=>`
+    <div class="exercise-check ${ex.completed?'checked':''}">
+      <div class="ex-left" onclick="toggleEx(${i})">
+        <input type="checkbox" ${ex.completed?'checked':''} onclick="event.stopPropagation();toggleEx(${i})">
+        <div><span class="ex-name">${ex.name}</span><span class="ex-desc">${EXERCISE_DESC[ex.name]||''}</span></div>
+      </div>
+      <div class="ex-reps">
+        <input class="reps-input" type="number" min="0" max="999" placeholder="—" value="${ex.reps||''}" onclick="event.stopPropagation()" oninput="setReps(${i},this.value)">
+        <span class="reps-unit">${repUnit(ex.name)}</span>
+      </div>
+    </div>`).join('');
+
+  const roundHTML=[1,2,3].map(r=>`<button class="round-btn ${form.rounds===r?'selected':''}" onclick="setRounds(${r})">${r}</button>`).join('');
+  const photoHTML=form.photos.map((p,i)=>`<div class="photo-thumb"><img src="${p}" onclick="openLightbox('${p}')"><button onclick="removePhoto(${i})">×</button></div>`).join('');
+
+  const calcWk=getWeek(form.date,state.student.startDate);
+  const weekMismatch=form.week!==calcWk;
+  const editBanner=state.editingId!==null?`<div style="background:#fff7ed;border:1px solid #F5A020;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:0.82rem;color:#9a3412;"><strong>✏️ Editing a saved entry</strong> — make your changes and hit Save.</div>`:''
+;  const tDisp=_timerFmt(_timerElapsed+(_timerRunning?Date.now()-_timerStart:0));
+  const tStartStyle=_timerRunning?'display:none':'';
+  const tPauseStyle=_timerRunning?'':'display:none';
+  return `
+    ${editBanner}
+    <div class="card" style="margin-bottom:14px">
+      <h2>Session Timer ⏱</h2>
+      <div class="timer-wrap">
+        <div id="timer-display" class="timer-disp">${tDisp}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="timer-start-btn" class="timer-btn timer-btn-start" style="${tStartStyle}" onclick="startTimer()">▶ Start</button>
+          <button id="timer-pause-btn" class="timer-btn timer-btn-pause" style="${tPauseStyle}" onclick="pauseTimer()">⏸ Pause</button>
+          <button class="timer-btn timer-btn-reset" onclick="resetTimer()">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="prescription-box">
+      <div class="label">Week ${form.week} · Block ${prog.block} Prescription</div>
+      <div class="values"><span>⏱ ${prog.work}s work</span><span>😮‍💨 ${prog.rest}s rest</span><span>🔄 ${prog.rounds} rounds</span></div>
+    </div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group" style="margin-bottom:0"><label>Date</label><input type="date" value="${form.date}" onchange="updateDate(this.value)"></div>
+        <div class="form-group" style="margin-bottom:0"><label>Week</label>
+          <select onchange="updateWeek(this.value)">${Array.from({length:8},(_,i)=>`<option value="${i+1}" ${form.week===i+1?'selected':''}>Week ${i+1}</option>`).join('')}</select>
+        </div>
+      </div>
+      ${weekMismatch?`<div style="margin-top:10px;padding:8px 12px;background:#fef9c3;border:1px solid #fbbf24;border-radius:8px;font-size:0.78rem;color:#92400e;">⚠️ The selected date falls in <strong>Week ${calcWk}</strong> — your week is set to <strong>Week ${form.week}</strong>. Change one if needed.</div>`:''}
+    </div>
+    <div class="card">
+      <h2>Exercises &amp; Reps</h2>
+      <div style="font-size:0.75rem;color:#64748b;margin-bottom:10px;">Check each exercise completed and enter your reps (or seconds for Planks).</div>
+      <div class="exercise-checks">${exHTML}</div>
+    </div>
+    <div class="card"><h2>Rounds Completed</h2><div class="rounds-selector">${roundHTML}</div></div>
+    <div class="card">
+      <h2>Reflection ✍️</h2>
+      <div class="form-group" style="margin-bottom:0">
+        <textarea id="reflection-input" placeholder="How did the session go? What felt strong? What was tough? Did your reps improve?" onblur="saveReflection(this.value)">${form.reflection}</textarea>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Upload Photos 📸</h2>
+      <div class="photo-upload-area${form.photos.length>=5?' photo-full':''}" onclick="document.getElementById('photo-input').click()">
+        <div style="font-size:2rem">📷</div>
+        <div style="font-size:0.84rem;color:#64748b;margin-top:6px">${form.photos.length>=5?'Maximum photos reached':'Tap to add workout photos'}</div>
+        <div style="font-size:0.73rem;color:#94a3b8;margin-top:2px">${form.photos.length>0?`${form.photos.length}/5 photos added · auto-compressed`:'Up to 5 photos · Evidence for ManageBac'}</div>
+      </div>
+      <input id="photo-input" type="file" accept="image/*" multiple style="display:none" onchange="handlePhotos(event)">
+      ${form.photos.length>0?`<div class="photo-grid">${photoHTML}</div>`:''}
+    </div>
+    <button class="btn btn-primary" onclick="saveWorkout()">${state.editingId!==null?'Update Entry ✓':'Save Workout ✓'}</button>
+    <div style="height:8px"></div>`;
+}
+
+function captureReflection() { const el=document.getElementById('reflection-input'); if(el)state.logForm.reflection=el.value; }
+function updateDate(val) { captureReflection(); state.logForm.date=val; state.logForm.week=getWeek(val,state.student.startDate); state.logForm.rounds=PROGRAM[state.logForm.week]?.rounds||3; renderContent(); }
+function updateWeek(val) { captureReflection(); state.logForm.week=parseInt(val); state.logForm.rounds=PROGRAM[state.logForm.week]?.rounds||3; renderContent(); }
+function saveReflection(val) { state.logForm.reflection=val; }
+function toggleEx(i) { captureReflection(); state.logForm.exercises[i].completed=!state.logForm.exercises[i].completed; renderContent(); }
+function setReps(i,val) { state.logForm.exercises[i].reps=val; }
+function setRounds(r) { captureReflection(); state.logForm.rounds=r; renderContent(); }
+function handlePhotos(event) {
+  const MAX_PHOTOS = 5, MAX_DIM = 1200, QUALITY = 0.75;
+  const files = Array.from(event.target.files);
+  const slots = MAX_PHOTOS - state.logForm.photos.length;
+  if (slots <= 0) { showToast('Max 5 photos per workout.'); return; }
+  const toProcess = files.slice(0, slots);
+  if (files.length > slots) showToast('Only '+slots+' slot'+(slots>1?'s':'')+' left — added first '+slots+'.');
+  toProcess.forEach(file => {
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w > h) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
+          else { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        state.logForm.photos.push(canvas.toDataURL('image/jpeg', QUALITY));
+        renderContent();
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function removePhoto(i) { state.logForm.photos.splice(i,1); renderContent(); }
+
+function saveWorkout() {
+  const form=state.logForm;
+  captureReflection();
+  if(!form.exercises.some(e=>e.completed)){showToast('Please check off at least one exercise!');return;}
+  const prevBests=getPersonalBests();
+  const prog=PROGRAM[form.week]||PROGRAM[8];
+  const workout={
+    id:Date.now(), date:form.date, week:form.week,
+    exercises:form.exercises.map(e=>({...e})), rounds:form.rounds,
+    reflection:form.reflection, photos:[...form.photos],
+    prog:{work:prog.work,rest:prog.rest,rounds:prog.rounds,block:prog.block},
+  };
+  if(state.editingId!==null){
+    const idx=state.workouts.findIndex(w=>w.id===state.editingId);
+    if(idx>=0){workout.id=state.editingId; state.workouts.splice(idx,1,workout);}
+    else state.workouts.push(workout);
+    state.editingId=null;
+  } else {
+    state.workouts.push(workout);
+  }
+  Store.saveWorkouts(state.workouts);
+  _pendingPBs=checkNewPBs(prevBests,getPersonalBests());
+  checkMilestones(state.workouts);
+  state.logForm=null;
+  render();
+  requestAnimationFrame(()=>showWorkoutComplete(workout.week));
+}
+
+// ══════════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════════
+function renderHistory() {
+  const {workouts}=state;
+  if(!workouts.length) return `<div class="card"><div class="empty-state"><div class="icon">📋</div><h3>No workouts yet</h3><p>Log your first session to see your history.</p><div style="height:16px"></div><button class="btn btn-primary" style="max-width:200px;margin:0 auto" onclick="setTab('log')">Log a Workout</button></div></div>`;
+
+  const sorted=[...workouts].sort((a,b)=>dateToMs(b.date)-dateToMs(a.date));
+  const entries=sorted.map(w=>{
+    const open=state.expanded.has(w.id);
+    const prog=w.prog||PROGRAM[w.week]||PROGRAM[8];
+    const done=(w.exercises||[]).filter(e=>e.completed);
+    const allDone=done.length===EXERCISES.length;
+    const pills=(w.exercises||[]).map(ex=>{const rs=ex.reps?`: ${ex.reps} ${repUnit(ex.name)}`:'';return `<span class="reps-pill ${ex.completed?'':'skipped'}">${escHtml(ex.name)}${escHtml(rs)}</span>`;}).join('');
+    const reflHTML=w.reflection?`<div class="reflection-block">${escHtml(w.reflection)}</div>`:'';
+    const photosHTML=(w.photos||[]).length?`<div class="detail-photos">${w.photos.map(p=>`<img src="${p}" onclick="openLightbox('${p}')">`).join('')}</div>`:'';
+
+
+    return `
+      <div class="workout-entry" onclick="toggleEntry(${w.id})">
+        <div class="workout-entry-header">
+          <div>
+            <div class="workout-date">${formatDate(w.date)}</div>
+            <div class="workout-meta">${done.length}/${EXERCISES.length} exercises · ${w.rounds} round${w.rounds>1?'s':''}${allDone?' · ✅ Full':''}${(w.photos||[]).length?` · 📸 ${w.photos.length}`:''}</div>
+          </div>
+          <span class="week-badge">Week ${w.week}</span>
+        </div>
+        <div class="workout-details ${open?'open':''}">
+          <div><strong>Prescription:</strong> ${prog.work}s work / ${prog.rest}s rest / ${prog.rounds} rounds</div>
+          <div class="reps-pills" style="margin-top:8px">${pills}</div>
+          ${reflHTML}${photosHTML}
+          <div style="margin-top:10px;display:flex;gap:8px;"><button class="btn btn-secondary" style="font-size:0.78rem;padding:6px 12px" onclick="editWorkout(event,${w.id})">✏️ Edit</button><button class="btn btn-danger" style="font-size:0.78rem;padding:6px 12px" onclick="deleteWorkout(event,${w.id})">Delete</button></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `<div class="card" style="padding:12px 16px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:0.88rem;font-weight:600">${workouts.length} sessions logged</span><span style="font-size:0.76rem;color:#64748b">Tap to expand</span></div></div>${entries}<div style="height:8px"></div>`;
+}
+
+function toggleEntry(id) { if(state.expanded.has(id))state.expanded.delete(id);else state.expanded.add(id); renderContent(); }
+function editWorkout(event,id){
+  event.stopPropagation();
+  const w=state.workouts.find(x=>x.id===id);
+  if(!w)return;
+  state.editingId=id;
+  state.logForm={
+    date:w.date,week:w.week,
+    exercises:EXERCISES.map(n=>{const ex=(w.exercises||[]).find(e=>e.name===n);return ex?{...ex}:{name:n,completed:false,reps:""};;}),
+    rounds:w.rounds,reflection:w.reflection||"",photos:[...(w.photos||[])]
+  };
+  state.tab="log"; render();
+}
+
+
+// ══════════════════════════════════════════════
+// EXPORT TAB
+// ══════════════════════════════════════════════
+function renderExport() {
+  const {student,workouts}=state;
+  const total=workouts.length, mins=workouts.reduce((s,w)=>s+estimatedMinutes(w),0);
+  const pct=Math.min(Math.round((total/TARGET_SESSIONS)*100),100);
+
+  return `
+    <div class="card">
+      <h2>Student Summary</h2>
+      <div style="font-size:0.88rem;color:#374151;line-height:2.1">
+        <div><strong>Name:</strong> ${escHtml(student.name)}</div>
+        <div><strong>Grade:</strong> ${student.grade}${student.cls?` · Class ${escHtml(student.cls)}`:''}</div>
+        <div><strong>Start Date:</strong> ${formatDate(student.startDate)}</div>
+        <div><strong>Sessions Logged:</strong> ${total} / ${TARGET_SESSIONS} (${pct}%)</div>
+        <div><strong>Est. Active Time:</strong> ~${mins} minutes</div>
+      </div>
+    </div>
+
+
+    <div class="card">
+      <h2>Download for ManageBac</h2>
+      <p style="font-size:0.82rem;color:#64748b;margin-bottom:16px">Export your complete fitness log as homework evidence.</p>
+      <div class="export-grid">
+        <button class="export-btn export-btn-pdf" onclick="exportPDF()">📄 Export PDF<div class="export-btn-sub">Full log with photos<br>Print / Save as PDF</div></button>
+        <button class="export-btn export-btn-csv" onclick="exportCSV()">📊 Export CSV<div class="export-btn-sub">Opens in Excel<br>Includes reps data</div></button>
+        <button class="export-btn" style="background:linear-gradient(135deg,#2E2A5E,#4338ca);color:white;" onclick="exportCoachSummary()">📋 Coach Summary<div class="export-btn-sub">Clean one-page view<br>Print to share</div></button>
+      </div>
+    </div>
+
+
+    <div class="card">
+      <h2>🃏 Fitness Trading Card</h2>
+      <p style="font-size:0.82rem;color:#64748b;margin-bottom:16px;">Your personalised athlete card — front with your photo, back with all your stats. Print both sides back-to-back.</p>
+      <div style="margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+        <label style="flex:1;cursor:pointer;background:#f1f5f9;border:2px dashed #cbd5e1;border-radius:10px;padding:10px 14px;font-size:0.8rem;color:#64748b;display:flex;align-items:center;gap:8px;" onclick="document.getElementById('card-photo-input').click()">
+          ${state.cardPhoto?'<span style=\"color:#16a34a;font-size:1rem;\">✓</span> Photo loaded — tap to change':'📷 Add your photo (optional)'}
+        </label>
+        <input id="card-photo-input" type="file" accept="image/*" style="display:none" onchange="handleCardPhoto(event)">
+        ${state.cardPhoto?`<button class="btn btn-secondary" style="font-size:0.78rem;padding:8px 12px;" onclick="state.cardPhoto=null;renderContent()">✕</button>`:''}
+      </div>
+      <button class="btn btn-primary" onclick="printTradingCard()">🃏 Generate Fitness Card</button>
+    </div>
+
+    <div class="card">
+      <h2>Backup &amp; Restore</h2>
+      <p style="font-size:0.82rem;color:#64748b;margin-bottom:16px">Save a local backup to switch devices. Back up every few sessions.</p>
+      <div class="export-grid">
+        <button class="export-btn export-btn-backup" onclick="exportBackup()">💾 Save Backup<div class="export-btn-sub">All data + photos<br>as a .json file</div></button>
+        <button class="export-btn export-btn-restore" onclick="document.getElementById('restore-input').click()">📂 Restore Backup<div class="export-btn-sub">Load a .json backup<br>on this device</div></button>
+      </div>
+      <input id="restore-input" type="file" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+
+    <div class="card">
+      <h2>Settings</h2>
+      <button class="btn btn-danger" onclick="showConfirmModal('⚠️','Reset All Data?','This will permanently delete all your workouts, photos, and settings. This cannot be undone.',()=>{localStorage.clear();location.reload();})">Reset all data</button>
+    </div>
+    <div style="height:8px"></div>`;
+}
+
+
+
+// ── BACKUP / RESTORE ──
+function exportBackup() {
+  const backup={version:2,exportedAt:today(),student:state.student,workouts:state.workouts};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url; a.download=`${(state.student.name||'student').replace(/\s+/g,'_')}_fitness_backup_${today()}.json`;
+  a.click(); URL.revokeObjectURL(url); showToast('Backup saved! 💾');
+}
+function importBackup(event) {
+  const file=event.target.files[0]; if(!file)return; event.target.value='';
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const b=JSON.parse(e.target.result);
+      if(!b.student||!Array.isArray(b.workouts)){showToast('Invalid backup file.',3000);return;}
+      const msg=state.workouts.length>0?`Replace your current ${state.workouts.length} session(s) with ${b.workouts.length} from this backup?`:`Load backup for ${b.student.name} with ${b.workouts.length} session(s)?`;
+      showConfirmModal('📂','Restore Backup?',msg,()=>{
+        Store.saveStudent(b.student); Store.saveWorkouts(b.workouts);
+        state.student=b.student; state.workouts=b.workouts; state.tab='dashboard';
+        showToast(`Backup restored — ${b.workouts.length} sessions loaded ✅`,3000); render();
+      });
+    }catch{showToast('Could not read backup file.',3000);}
+  };
+  r.readAsText(file);
+}
+
+// ── CSV EXPORT ──
+function exportCSV() {
+  const {student,workouts}=state;
+  function q(s){const str=String(s||'');return(str.includes(',')||str.includes('"')||str.includes('\n'))?`"${str.replace(/"/g,'""')}"`:`${str}`;}
+  const rows=[['JCID PHE Summer Fitness Log'],['Student',q(student.name),'Grade',student.grade,'Class',q(student.cls||'')],['Start Date',student.startDate,'Export Date',today()],[],
+    ['Date','Week','Block','Work (s)','Rest (s)','Rounds',...EXERCISES.map(e=>`${e} Done`),...EXERCISES.map(e=>`${e} (${repUnit(e)})`), 'Reflection','Photos (#)','Est. Minutes']];
+  [...workouts].sort((a,b)=>dateToMs(a.date)-dateToMs(b.date)).forEach(w=>{
+    const prog=w.prog||PROGRAM[w.week]||PROGRAM[8],exMap={};
+    (w.exercises||[]).forEach(ex=>{exMap[ex.name]=ex;});
+    rows.push([w.date,w.week,prog.block||'',prog.work,prog.rest,w.rounds,...EXERCISES.map(e=>exMap[e]?.completed?'Yes':'No'),...EXERCISES.map(e=>exMap[e]?.reps||''),q(w.reflection||''),(w.photos||[]).length,estimatedMinutes(w)]);
+  });
+  const total=workouts.length,mins=workouts.reduce((s,w)=>s+estimatedMinutes(w),0);
+  rows.push([],['SUMMARY'],['Total Sessions',total],['Target',TARGET_SESSIONS],['Completion',Math.round((total/TARGET_SESSIONS)*100)+'%'],['Est. Total Minutes',mins]);
+  const bests=getPersonalBests();
+  rows.push([],['PERSONAL BESTS'],EXERCISES,EXERCISES.map(e=>bests[e]!==null?`${bests[e]} ${repUnit(e)}`:'—'));
+  const csv=rows.map(r=>r.join(',')).join('\r\n'),blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url; a.download=`${(student.name||'student').replace(/\s+/g,'_')}_Fitness_Log.csv`; a.click(); URL.revokeObjectURL(url);
+  showToast('CSV downloaded 📊');
+}
+
+// ── PDF EXPORT ──
+function exportPDF() {
+  const {student,workouts}=state;
+  const sorted=[...workouts].sort((a,b)=>dateToMs(a.date)-dateToMs(b.date));
+  const total=workouts.length,mins=workouts.reduce((s,w)=>s+estimatedMinutes(w),0),pct=Math.min(Math.round((total/TARGET_SESSIONS)*100),100);
+  const bests=getPersonalBests();
+  function e(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  const logRows=sorted.map(w=>{
+    const prog=w.prog||PROGRAM[w.week]||PROGRAM[8],done=(w.exercises||[]).filter(ex=>ex.completed);
+    const imgs=(w.photos||[]).map(p=>`<img src="${p}" style="width:90px;height:90px;object-fit:cover;border-radius:6px;border:1px solid #ddd;">`).join('');
+    const repsList=done.map(ex=>`${e(ex.name)}${ex.reps?`: <strong>${ex.reps}</strong> ${repUnit(ex.name)}`:''}` ).join(' &nbsp;|&nbsp; ');
+    return `<div style="border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:10px;page-break-inside:avoid;">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${e(formatDate(w.date))}</strong><span style="background:#2E2A5E;color:white;border-radius:20px;padding:2px 10px;font-size:0.72rem;font-weight:700;">Week ${w.week} · Block ${prog.block}</span></div>
+      <div style="font-size:0.82rem;color:#374151;margin-top:8px;line-height:1.8;">
+        <div>⏱ ${prog.work}s work / ${prog.rest}s rest &nbsp;·&nbsp; 🔄 ${w.rounds} round(s)</div>
+        <div>✅ ${repsList||'None'}</div>
+        ${w.reflection?`<div style="margin-top:6px;padding:8px 10px;background:#f8fafc;border-left:3px solid #E8731A;border-radius:4px;font-style:italic;">${e(w.reflection)}</div>`:''}
+      </div>
+      ${imgs?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${imgs}</div>`:''}
+    </div>`;
+  }).join('');
+  const win=window.open('','_blank');
+  if(!win){showToast('Please allow popups to export PDF.');return;}
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${e(student.name)} — Fitness Log</title>
+  <style>body{font-family:-apple-system,sans-serif;max-width:760px;margin:0 auto;padding:24px;color:#1e293b;}h2{font-size:0.95rem;color:#2E2A5E;margin:18px 0 8px;}table{width:100%;border-collapse:collapse;font-size:0.82rem;}th,td{border:1px solid #e2e8f0;padding:7px 10px;text-align:left;}th{background:#f8fafc;font-weight:600;}@media print{body{padding:10px;}@page{margin:15mm;}}</style>
+  </head><body>
+  <div style="background:linear-gradient(135deg,#2E2A5E,#2E2A5E);color:white;padding:20px 24px;border-radius:10px;margin-bottom:20px;">
+    <div style="font-size:1.3rem;font-weight:800;">JCID PHE — Summer Fitness Log</div>
+    <table style="border:none;margin-top:10px;color:white;">
+      <tr><td style="border:none;padding:2px 12px 2px 0;opacity:0.8;">Student:</td><td style="border:none;font-weight:700;">${e(student.name)}</td><td style="border:none;padding:2px 12px;opacity:0.8;">Grade:</td><td style="border:none;font-weight:700;">${student.grade}${student.cls?` · ${e(student.cls)}`:''}</td></tr>
+      <tr><td style="border:none;padding:2px 12px 2px 0;opacity:0.8;">Start Date:</td><td style="border:none;">${e(formatDate(student.startDate))}</td><td style="border:none;padding:2px 12px;opacity:0.8;">Completion:</td><td style="border:none;font-weight:700;">${total}/${TARGET_SESSIONS} · ${pct}% · ~${mins} min</td></tr>
+    </table>
+  </div>
+  <h2>Personal Bests</h2>
+  <table><tr>${EXERCISES.map(ex=>`<th style="text-align:center">${e(ex)}</th>`).join('')}</tr>
+  <tr>${EXERCISES.map(ex=>`<td style="text-align:center;font-weight:700;color:${bests[ex]!==null?'#E8731A':'#94a3b8'}">${bests[ex]!==null?`${bests[ex]} ${repUnit(ex)}`:'—'}</td>`).join('')}</tr></table>
+  <h2>Program Overview</h2>
+  <table><tr><th>Block</th><th>Weeks</th><th>Work Time</th><th>Rest Time</th><th>Rounds</th></tr>
+  <tr><td>1</td><td>1–2</td><td>30 sec</td><td>W1: 30s / W2: 20s</td><td>3</td></tr><tr><td>2</td><td>3–4</td><td>40 sec</td><td>W3: 30s / W4: 20s</td><td>3</td></tr><tr><td>3</td><td>5–6</td><td>60 sec</td><td>W5: 30s / W6: 20s</td><td>3</td></tr><tr><td>4</td><td>7–8</td><td>60 sec</td><td>20 sec</td><td>3</td></tr></table>
+  <h2>Workout Log — ${total} session(s)</h2>${logRows||'<p style="color:#94a3b8">No sessions logged yet.</p>'}
+  <div style="margin-top:20px;padding:12px 14px;background:#fff7ed;border-radius:8px;font-size:0.82rem;border:1px solid #F5A020;"><strong>Final Summary:</strong> ${total}/${TARGET_SESSIONS} sessions (${pct}%) · ~${mins} minutes of activity</div>
+  <p style="font-size:0.72rem;color:#94a3b8;margin-top:16px">JCID PHE Summer Fitness Log · Generated ${today()}</p>
+  <script>window.onload=()=>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+  win.document.close();
+}
+
+
+// ── COACH SUMMARY EXPORT ──
+function exportCoachSummary() {
+  const {student, workouts} = state;
+  if (!student) { showToast('No student data found.'); return; }
+  const wc = {}, total = workouts.length;
+  workouts.forEach(w => { wc[w.week] = (wc[w.week]||0)+1; });
+  const pct = Math.min(Math.round((total/TARGET_SESSIONS)*100),100);
+  const mins = workouts.reduce((s,w) => s+estimatedMinutes(w), 0);
+  const bests = getPersonalBests();
+  function e(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  const weekRows = Array.from({length:8},(_,i)=>{
+    const wk=i+1, cnt=wc[wk]||0;
+    const done=cnt>=3, partial=cnt>0&&cnt<3;
+    const status=done?'<span style="color:#16a34a;font-weight:700;">✓ Complete</span>':partial?'<span style="color:#E8731A;font-weight:700;">⚠ Partial</span>':'<span style="color:#94a3b8;">— Not started</span>';
+    const bg=done?'#f0fdf4':partial?'#fff7ed':'';
+    return `<tr style="background:${bg}"><td style="text-align:center;font-weight:700;">Week ${wk}</td><td style="text-align:center;">${cnt}/3</td><td>${status}</td></tr>`;
+  }).join('');
+
+  const pbRow = EXERCISES.map(ex => `<td style="text-align:center;font-weight:700;color:${bests[ex]!==null?'#E8731A':'#94a3b8'}">${bests[ex]!==null?`${bests[ex]} ${repUnit(ex)}`:'—'}</td>`).join('');
+  const pbHead = EXERCISES.map(ex => `<th style="text-align:center;font-size:0.72rem;">${e(ex)}</th>`).join('');
+
+  const win = window.open('','_blank');
+  if (!win) { showToast('Please allow popups to export.'); return; }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Coach Summary — ${e(student.name)}</title>
+  <style>
+    body { font-family:-apple-system,sans-serif; max-width:680px; margin:0 auto; padding:24px; color:#1e293b; }
+    .header { background:linear-gradient(135deg,#2E2A5E,#4338ca); color:white; padding:20px 24px; border-radius:10px; margin-bottom:20px; }
+    .header h1 { margin:0 0 4px; font-size:1.2rem; }
+    .header p { margin:2px 0; font-size:0.85rem; opacity:0.85; }
+    h2 { font-size:0.9rem; color:#2E2A5E; margin:18px 0 8px; border-bottom:2px solid #e2e8f0; padding-bottom:4px; }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; margin-bottom:4px; }
+    th,td { border:1px solid #e2e8f0; padding:7px 12px; text-align:left; }
+    th { background:#f8fafc; font-weight:600; color:#374151; }
+    .summary-box { background:#f0fdf4; border:1px solid #16a34a; border-radius:8px; padding:14px 18px; margin:16px 0; font-size:0.9rem; }
+    .print-btn { display:block; width:100%; padding:12px; background:#2E2A5E; color:white; border:none; border-radius:8px; font-size:1rem; font-weight:700; cursor:pointer; margin-top:20px; }
+    @media print { .print-btn { display:none; } @page { margin:15mm; } }
+  </style></head><body>
+  <div class="header">
+    <h1>JCID PHE — Summer Fitness Log</h1>
+    <p><strong>${e(student.name)}</strong> &nbsp;·&nbsp; Grade ${e(student.grade)}${student.cls?` &nbsp;·&nbsp; Class ${e(student.cls)}`:''}</p>
+    <p>Start Date: ${e(formatDate(student.startDate))} &nbsp;·&nbsp; Exported: ${today()}</p>
+  </div>
+  <div class="summary-box">
+    <strong>Overall Completion: ${total} / ${TARGET_SESSIONS} sessions (${pct}%)</strong> &nbsp;·&nbsp; ~${mins} minutes of activity
+  </div>
+  <h2>Session Log by Week</h2>
+  <table><thead><tr><th>Week</th><th style="text-align:center;">Sessions</th><th>Status</th></tr></thead><tbody>${weekRows}</tbody></table>
+  <h2>Personal Bests</h2>
+  <table><thead><tr>${pbHead}</tr></thead><tbody><tr>${pbRow}</tr></tbody></table>
+  <button class="print-btn" onclick="window.print()">🖨 Print / Save as PDF</button>
+  </body></html>`);
+  win.document.close();
+}
+
+
+// ══════════════════════════════════════════════
+// CERTIFICATE OF ACHIEVEMENT
+// ══════════════════════════════════════════════
+function printCertificate() {
+  const {student, workouts} = state;
+  const total = workouts.length;
+  const pct = Math.min(Math.round((total/TARGET_SESSIONS)*100),100);
+  const mins = workouts.reduce((s,w) => s+estimatedMinutes(w),0);
+  const bests = getPersonalBests();
+  const streak = calcStreak(workouts);
+  const maxStreak = getMaxStreak(workouts);
+  const wc = {}; workouts.forEach(w => { wc[w.week]=(wc[w.week]||0)+1; });
+  const perfectWeeks = Object.values(wc).filter(c => c>=3).length;
+  const bonusWeeks   = Object.values(wc).filter(c => c>3).length;
+  function e(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  const win = window.open('','_blank');
+  if (!win) { showToast('Please allow popups.'); return; }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Certificate — ${e(student.name)}</title>
+  <style>
+    @import url('https://fonts.loli.net/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Barlow',sans-serif; background:#f8fafc; color:#1e293b; color-scheme:light; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+    .cert {
+      width:720px; background:white; border-radius:16px; overflow:hidden;
+      box-shadow:0 8px 40px rgba(0,0,0,0.15);
+      border:3px solid #2E2A5E;
+    }
+    .cert-header {
+      background:linear-gradient(135deg,#2E2A5E 0%,#3b3580 50%,#2E2A5E 100%);
+      padding:32px 40px 24px; text-align:center; position:relative;
+    }
+    .cert-school { font-family:'Barlow Condensed',sans-serif; font-size:1rem; color:rgba(255,255,255,0.7); letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; }
+    .cert-title { font-family:'Barlow Condensed',sans-serif; font-size:2.4rem; font-weight:800; color:white; line-height:1; margin-bottom:4px; }
+    .cert-sub { font-size:0.85rem; color:rgba(255,255,255,0.6); letter-spacing:1px; text-transform:uppercase; }
+    .cert-seal {
+      width:80px; height:80px; border-radius:50%;
+      background:linear-gradient(135deg,#E8731A,#F5A020);
+      border:4px solid white;
+      display:flex; align-items:center; justify-content:center;
+      font-size:2.2rem; margin:18px auto 0; box-shadow:0 4px 12px rgba(232,115,26,0.4);
+    }
+    .cert-body { padding:36px 48px; }
+    .cert-presented { font-size:0.85rem; color:#94a3b8; text-align:center; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; }
+    .cert-name { font-family:'Barlow Condensed',sans-serif; font-size:3rem; font-weight:800; color:#2E2A5E; text-align:center; line-height:1; margin-bottom:4px; }
+    .cert-grade { font-size:0.9rem; color:#64748b; text-align:center; margin-bottom:24px; }
+    .cert-statement {
+      background:#f8fafc; border-left:4px solid #E8731A; border-radius:0 8px 8px 0;
+      padding:14px 18px; font-size:0.9rem; color:#374151; line-height:1.6; margin-bottom:24px;
+    }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+    .stat-box { text-align:center; background:#f8fafc; border-radius:10px; padding:12px 8px; }
+    .stat-val { font-family:'Barlow Condensed',sans-serif; font-size:1.8rem; font-weight:800; color:#2E2A5E; }
+    .stat-lbl { font-size:0.68rem; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; margin-top:2px; }
+    .bests-title { font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:10px; }
+    .bests-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:24px; }
+    .best-box { text-align:center; border:1px solid #e2e8f0; border-radius:8px; padding:10px 6px; }
+    .best-val { font-size:1.1rem; font-weight:700; color:#E8731A; }
+    .best-lbl { font-size:0.67rem; color:#94a3b8; margin-top:2px; }
+    .cert-footer {
+      border-top:1px solid #e2e8f0; padding:18px 48px; display:flex;
+      justify-content:space-between; align-items:center;
+      background:#fafbfc;
+    }
+    .cert-footer-logo { font-family:'Barlow Condensed',sans-serif; font-size:0.9rem; font-weight:700; color:#2E2A5E; }
+    .cert-footer-date { font-size:0.78rem; color:#94a3b8; }
+    .print-btn { display:block; width:100%; padding:14px; background:#2E2A5E; color:white; border:none; border-radius:0; font-size:1rem; font-weight:700; cursor:pointer; font-family:'Barlow',sans-serif; }
+    @media print { .print-btn { display:none; } body { background:white; } .cert { box-shadow:none; border-radius:0; } @page { margin:10mm; } }
+  </style></head><body>
+  <div>
+  <div class="cert">
+    <div class="cert-header">
+      <div class="cert-school">JinCai International Division · PE Department</div>
+      <div class="cert-title">Certificate of Achievement</div>
+      <div class="cert-sub">PHE Summer Fitness Programme · 2025</div>
+      <div class="cert-seal">🏆</div>
+    </div>
+    <div class="cert-body">
+      <div class="cert-presented">This certificate is proudly presented to</div>
+      <div class="cert-name">${e(student.name)}</div>
+      <div class="cert-grade">Grade ${student.grade}${student.cls?' · Class '+e(student.cls):''}</div>
+      <div class="cert-statement">
+        For successfully completing the JCID PHE Summer Fitness Programme with
+        <strong>${total} out of ${TARGET_SESSIONS} sessions (${pct}% overall)</strong>,
+        demonstrating outstanding commitment to physical education, personal fitness, and lifelong health habits.
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val">${total}</div><div class="stat-lbl">Sessions Logged</div></div>
+        <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-lbl">Completion</div></div>
+        <div class="stat-box"><div class="stat-val">${perfectWeeks}</div><div class="stat-lbl">Perfect Weeks</div></div>
+        <div class="stat-box"><div class="stat-val">${bonusWeeks>0?bonusWeeks+'⭐':maxStreak}</div><div class="stat-lbl">${bonusWeeks>0?'Bonus Weeks':'Best Streak'}</div></div>
+      </div>
+      <div class="bests-title">Personal Bests</div>
+      <div class="bests-grid">
+        ${EXERCISES.map(ex => {
+          const v = bests[ex];
+          return `<div class="best-box"><div class="best-val">${v!==null?v+'&nbsp;'+repUnit(ex):'—'}</div><div class="best-lbl">${e(ex)}</div></div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="cert-footer">
+      <div class="cert-footer-logo">JCID PHE Department · Shanghai Jincai HS</div>
+      <div class="cert-footer-date">Issued ${today()}</div>
+    </div>
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨 Print Certificate</button>
+  </div>
+  </body></html>`);
+  win.document.close();
+}
+
+// ══════════════════════════════════════════════
+// TRADING CARD
+// ══════════════════════════════════════════════
+function getMaxStreak(workouts) {
+  if (!workouts.length) return 0;
+  const dates = [...new Set(workouts.map(w => w.date))].sort();
+  let best=1, cur=1;
+  for (let i=1;i<dates.length;i++){
+    const diff=Math.round((new Date(dates[i])-new Date(dates[i-1]))/86400000);
+    if(diff===1){cur++;best=Math.max(best,cur);}else{cur=1;}
+  }
+  return best;
+}
+
+function handleCardPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => { state.cardPhoto = e.target.result; renderContent(); };
+  r.readAsDataURL(file);
+}
+
+function printTradingCard() {
+  const {student, workouts} = state;
+  const total = workouts.length;
+  const pct = Math.min(Math.round((total/TARGET_SESSIONS)*100),100);
+  const mins = workouts.reduce((s,w) => s+estimatedMinutes(w),0);
+  const bests = getPersonalBests();
+  const maxStreak = getMaxStreak(workouts);
+  const wc = {}; workouts.forEach(w => { wc[w.week]=(wc[w.week]||0)+1; });
+  const perfectWeeks = Object.values(wc).filter(c => c>=3).length;
+  const initials = (student.name||'?').split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
+  const photoHTML = state.cardPhoto
+    ? `<img src="${state.cardPhoto}" style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:3px solid white;box-shadow:0 4px 16px rgba(0,0,0,0.4);">`
+    : `<div style="width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:3.2rem;font-weight:800;color:white;font-family:'Barlow Condensed',sans-serif;">${initials}</div>`;
+  function e(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  const bibNum = `G${student.grade}${(student.cls||'0').padStart(2,'0')}${String(total).padStart(3,'0')}`;
+
+  const win = window.open('','_blank');
+  if (!win) { showToast('Please allow popups.'); return; }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Fitness Card — ${e(student.name)}</title>
+  <style>
+    @import url('https://fonts.loli.net/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600;700&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Barlow',sans-serif; background:#1a1a2e; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:30px; gap:20px; }
+    .card-wrap { display:flex; gap:30px; flex-wrap:wrap; justify-content:center; }
+    .card {
+      width:280px; height:420px; border-radius:18px; position:relative; overflow:hidden;
+      box-shadow:0 20px 60px rgba(0,0,0,0.5);
+    }
+    /* Holographic front */
+    .card-front {
+      background: linear-gradient(160deg,
+        #1a3a6b 0%, #2E2A5E 15%, #16a34a 30%,
+        #E8731A 50%, #F5A020 65%,
+        #2E2A5E 80%, #1a3a6b 100%);
+    }
+    .card-front::before {
+      content:''; position:absolute; inset:0;
+      background: linear-gradient(105deg,
+        transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%);
+      pointer-events:none;
+    }
+    .card-back {
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 40%, #2E2A5E 100%);
+    }
+    .card-inner { position:relative; z-index:1; height:100%; display:flex; flex-direction:column; padding:16px; }
+    /* Front layout */
+    .card-header-row { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+    .card-event-text { font-size:0.55rem; color:rgba(255,255,255,0.8); letter-spacing:0.5px; line-height:1.4; }
+    .card-event-text strong { font-size:0.65rem; display:block; }
+    .card-adidas { font-size:1.2rem; color:white; }
+    .card-name { font-family:'Barlow Condensed',sans-serif; font-size:2rem; font-weight:800; color:white; line-height:1; margin-bottom:8px; text-shadow:0 2px 8px rgba(0,0,0,0.5); }
+    .card-photo-row { display:flex; justify-content:center; margin:6px 0 8px; }
+    .card-bib {
+      background:white; border-radius:8px; padding:6px 16px; text-align:center;
+      margin:0 auto; width:fit-content; margin-bottom:8px;
+    }
+    .card-bib-num { font-family:'Barlow Condensed',sans-serif; font-size:1.8rem; font-weight:800; color:#1e293b; letter-spacing:2px; }
+    .card-bib-label { font-size:0.55rem; color:#64748b; text-transform:uppercase; letter-spacing:1px; }
+    .card-footer-bar {
+      margin-top:auto;
+      background:rgba(0,0,0,0.4); border-radius:10px;
+      padding:8px 12px; display:flex; justify-content:space-between; align-items:center;
+    }
+    .card-footer-label { font-size:0.6rem; color:rgba(255,255,255,0.6); }
+    .card-footer-val { font-family:'Barlow Condensed',sans-serif; font-size:1.4rem; font-weight:800; color:white; }
+    .card-pct-badge {
+      background:linear-gradient(135deg,#E8731A,#F5A020);
+      border-radius:20px; padding:3px 10px;
+      font-family:'Barlow Condensed',sans-serif; font-size:1rem; font-weight:800; color:white;
+    }
+    /* Back layout */
+    .back-header { text-align:center; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px; }
+    .back-name { font-family:'Barlow Condensed',sans-serif; font-size:1.4rem; font-weight:800; color:white; }
+    .back-sub { font-size:0.65rem; color:rgba(255,255,255,0.5); margin-top:2px; }
+    .back-section { font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#E8731A; margin:10px 0 6px; }
+    .back-stats { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:8px; }
+    .back-stat { background:rgba(255,255,255,0.05); border-radius:6px; padding:6px 8px; }
+    .back-stat-val { font-family:'Barlow Condensed',sans-serif; font-size:1.1rem; font-weight:800; color:white; }
+    .back-stat-lbl { font-size:0.58rem; color:rgba(255,255,255,0.5); margin-top:1px; }
+    .back-bests { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; }
+    .back-best { background:rgba(232,115,26,0.12); border:1px solid rgba(232,115,26,0.25); border-radius:6px; padding:5px 4px; text-align:center; }
+    .back-best-val { font-size:0.82rem; font-weight:700; color:#F5A020; }
+    .back-best-lbl { font-size:0.55rem; color:rgba(255,255,255,0.45); margin-top:1px; }
+    .back-footer { margin-top:auto; text-align:center; font-size:0.58rem; color:rgba(255,255,255,0.3); border-top:1px solid rgba(255,255,255,0.06); padding-top:8px; }
+    .print-btn { padding:14px 40px; background:#E8731A; color:white; border:none; border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer; font-family:'Barlow',sans-serif; }
+    @media print {
+      body { background:white; padding:10px; }
+      .print-btn { display:none; }
+      .card-wrap { gap:10px; }
+      .card { box-shadow:none; }
+      @page { margin:5mm; }
+    }
+  </style></head><body>
+  <div class="card-wrap">
+    <!-- FRONT -->
+    <div class="card card-front">
+      <div class="card-inner">
+        <div class="card-header-row">
+          <div class="card-event-text">
+            <strong>JCID PHE</strong>Summer Fitness Programme<br>Shanghai Jincai HS
+          </div>
+          <div class="card-pct-badge">${pct}%</div>
+        </div>
+        <div class="card-name">${e(student.name)}</div>
+        <div class="card-photo-row">${photoHTML}</div>
+        <div class="card-bib">
+          <div class="card-bib-num">${bibNum}</div>
+          <div class="card-bib-label">Athlete ID · Grade ${student.grade}</div>
+        </div>
+        <div class="card-footer-bar">
+          <div><div class="card-footer-label">Sessions</div><div class="card-footer-val">${total}/${TARGET_SESSIONS}</div></div>
+          <div style="text-align:center"><div class="card-footer-label">Best Streak</div><div class="card-footer-val">${maxStreak} days</div></div>
+          <div style="text-align:right"><div class="card-footer-label">Minutes</div><div class="card-footer-val">~${mins}</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- BACK -->
+    <div class="card card-back">
+      <div class="card-inner">
+        <div class="back-header">
+          <div class="back-name">${e(student.name)}</div>
+          <div class="back-sub">JCID PHE Summer Fitness · ${today()}</div>
+        </div>
+        <div class="back-section">Programme Stats</div>
+        <div class="back-stats">
+          <div class="back-stat"><div class="back-stat-val">${total}/${TARGET_SESSIONS}</div><div class="back-stat-lbl">Sessions Logged</div></div>
+          <div class="back-stat"><div class="back-stat-val">${pct}%</div><div class="back-stat-lbl">Overall Completion</div></div>
+          <div class="back-stat"><div class="back-stat-val">${perfectWeeks}</div><div class="back-stat-lbl">Perfect Weeks (3/3)</div></div>
+          <div class="back-stat"><div class="back-stat-val">${maxStreak}d</div><div class="back-stat-lbl">Longest Streak</div></div>
+          <div class="back-stat"><div class="back-stat-val">~${mins}</div><div class="back-stat-lbl">Total Minutes</div></div>
+          <div class="back-stat"><div class="back-stat-val">${Math.round(mins/(total||1))}</div><div class="back-stat-lbl">Avg Min/Session</div></div>
+        </div>
+        <div class="back-section">Personal Bests</div>
+        <div class="back-bests">
+          ${EXERCISES.map(ex => {
+            const v = bests[ex];
+            return `<div class="back-best"><div class="back-best-val">${v!==null?v+' '+repUnit(ex):'—'}</div><div class="back-best-lbl">${e(ex)}</div></div>`;
+          }).join('')}
+        </div>
+        <div class="back-footer">JCID PE Department · Shanghai Jincai High School International Division</div>
+      </div>
+    </div>
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨 Print Card (Front &amp; Back)</button>
+  </body></html>`);
+  win.document.close();
+}
+
+// ══════════════════════════════════════════════
+// RENDER ENGINE
+// ══════════════════════════════════════════════
+function render() {
+  if(!state.student){renderSetup();return;}
+  const tabs={dashboard:'🏠 Home',log:'+ Log',history:'📋 History',export:'📤 Export'};
+  const nav=Object.entries(tabs).map(([t,l])=>`<button class="${state.tab===t?'active':''}" onclick="setTab('${t}')">${l}</button>`).join('');
+  document.getElementById('app').innerHTML=`
+    <header>
+      <div class="header-inner">
+        <div><div class="header-title"><h1><img src="data:image/png;base64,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" alt="JCID" style="height:36px;width:auto;vertical-align:middle;margin-right:8px;">JCID PE Department</h1><span class="phe-badge">PHE</span></div><p>PHE Summer Homework · ${escHtml(state.student.name)} · Grade ${state.student.grade}</p></div>
+
+      </div>
+    </header>
+    <nav><div class="nav-inner">${nav}</div></nav>
+    <main id="content"></main>`;
+  renderContent();
+}
+function renderContent() {
+  const el=document.getElementById('content'); if(!el)return;
+  switch(state.tab){case 'dashboard':el.innerHTML=renderDashboard();break;case 'log':el.innerHTML=renderLogWorkout();break;case 'history':el.innerHTML=renderHistory();break;case 'export':el.innerHTML=renderExport();break;}
+}
+
+// Register service worker for PWA
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+init();
+</script>
+</body>
+</html>
